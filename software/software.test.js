@@ -12,9 +12,9 @@ const INPUT = {
 };
 
 const ENTRY_APPLE = {
-    TITLE: "Listy · Watchlist & Tracker",
+    TITLE: "Listy: Movie & Book Lists",
     SUBTITLE: "Productivity",
-    URL: "https://apps.apple.com/us/app/listy-lists-of-collections/id1496035097?uo=4"
+    URL: "https://apps.apple.com/us/app/listy-movie-book-lists/id1496035097?uo=4"
 };
 
 const ENTRY_GOOGLE = {
@@ -31,7 +31,7 @@ describe(APPLE_RECIPE, () => {
     expect(entry.TITLE).toBe(ENTRY_APPLE.TITLE);
     expect(entry.SUBTITLE).toBe(ENTRY_APPLE.SUBTITLE);
     expect(entry.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
-    expect(entry.URL).toMatch(/^https:\/\/apps\.apple\.com\/.*\/app\/.*listy.*\/id\d+\?uo=4$/i);
+    expect(entry.URL).toBe(ENTRY_APPLE.URL);
   });
 
   test("--type url", async () => {

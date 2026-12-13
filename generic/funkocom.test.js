@@ -23,7 +23,9 @@ describe(RECIPE, () => {
             expect(entry.COVER).not.toBeEmpty();
         }
 
-        expect(results.some(entry => /dragon ball|dbz/i.test(entry.TITLE) || /dragon-ball|dbz/i.test(entry.URL))).toBe(true);
+        // Funko often lists only the character name, without the franchise.
+        const dragonBall = /\b(?:dragon[ -]ball|dbz|goku|gohan|vegeta|frieza|piccolo|krillin|super[ -]saiyan)\b/i;
+        expect(results.some(({ TITLE, URL }) => dragonBall.test(TITLE) || dragonBall.test(URL))).toBe(true);
     }, TIMEOUT);
 
     test("--type url", async () => {
