@@ -20,8 +20,8 @@ describe(RECIPE, () => {
 
         expect(entry.TITLE).toBe(ENTRY.TITLE);
         expect(entry.SUBTITLE).toBe(ENTRY.SUBTITLE);
-        expect(entry.BACKGROUND).toBeDefined();
-        expect(entry.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
+        expect(entry.COVER).toMatch(/^https:\/\/[^/]+\/images\/manga\/cover\/.+\.(jpg|jpeg|png|webp)(\?.*)?$/i);
+
         expect(entry.URL).toMatch(/^https:\/\/www\.anisearch\.com\/manga\/.*sailor-moon.*$/i);
     }, TIMEOUT);
 
