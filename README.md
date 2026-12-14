@@ -272,14 +272,14 @@ For `json_store_text`, `input` must be a variable reference with a leading `$`, 
 - `array.[0]` - Access array index (0-based)
 - `results.[$i].name` - Use loop variable for index
 
-Engine 27 adds optional `config.parameters` formats to `json_store_text`. All parameters are strings.
+Engine 27 supports one array wildcard in a `json_store_text` locator. For example, `data.title.genres.genres.*.text` joins distinct strings in source order with a comma and space, trimming whitespace and skipping missing or blank values. Scalar locators keep their existing behavior.
 
-- `format: "list"` reads the relative `field` path from each array element, trims text, skips empty values and joins distinct values in source order with a comma and space.
+Two optional strings are available in `config.parameters`.
+
 - Optional `values` restricts a list to exact, case-insensitive matches. Separate names with commas and append aliases with `|`. For example, `"values": "Linux, Windows|windows pc|microsoft windows"` emits each matching display name once.
-- Lists can filter rows with `containsPath` and `contains`. For example, `node.attributes.*.text` must include the exact string `developed by` to identify a developer.
 - `format: "isoDate"` accepts a complete, valid Gregorian object with integer `year`, `month` and `day`. It returns `YYYY-MM-DD` or empty text.
 
-The [videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` covers production credits, while `DEVELOPER` requires explicit attribution. No second request is made.
+The [videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
 
 ### Transform Commands
 

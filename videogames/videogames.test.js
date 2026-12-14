@@ -60,20 +60,20 @@ describe('videogame metadata', () => {
         expect(validateRecipeFields(recipe, 'url_steps').size).toBe(0);
     });
 
-    test('exact platform aliases, multiple directors, production roles and game modes', async () => {
-        const company = (text, attributes) => ({ node: { company: { companyText: { text } }, attributes } });
+    test('exact platform aliases, multiple directors, production companies and game modes', async () => {
+        const company = text => ({ node: { company: { companyText: { text } } } });
         const result = await extract({
             keywords: { edges: ['PlayStation 5', 'ps5', 'windows pc', 'Microsoft Windows', 'playstation exclusive',
                 'Nintendo Switch 2', 'multiplayer', 'co-op', 'unrelated'].map(text => ({ node: { text } })) },
             credits: { edges: ['A', 'B', 'A'].map(text => ({ node: { name: { nameText: { text } } } })) },
-            companyCredits: { edges: [company('Studio', [{text: 'developed by'}]), company('Publisher', [])] },
-            genres: { genres: [{text: 'Adventure'}, {text: 'Action'}] },
+            companyCredits: { edges: [company('Studio'), company('Publisher')] },
+            genres: { genres: [{text: 'Adventure'}, null, {}, {text: ' Action '}, {text: 'Action'}] },
             ratingsSummary: { voteCount: 123 },
             releaseYear: { year: 2018 }, releaseDate: { year: 2020, month: 2, day: 29 }
         });
         expect(result).toMatchObject({
             TAGS: 'PlayStation 5, Windows, Nintendo Switch 2', AUTHOR: 'A, B', GENRE: 'Adventure, Action',
-            GAME_MODES: 'Multiplayer, Co-op', DEVELOPER: 'Studio', PRODUCTION_COMPANIES: 'Studio, Publisher',
+            GAME_MODES: 'Multiplayer, Co-op', PRODUCTION_COMPANIES: 'Studio, Publisher',
             VOTE_COUNT: 123, DATE: '2018', RELEASE_DATE: '2020-02-29'
         });
     });
@@ -85,7 +85,7 @@ describe('videogame metadata', () => {
                 keywords: { edges: [null, { node: { text: 'nintendo' } }] }
             });
             expect(result.TITLE).toBe('Game');
-            for (const key of ['RELEASE_DATE','TAGS','GAME_MODES','GENRE','DEVELOPER','AUTHOR','PRODUCTION_COMPANIES']) {
+            for (const key of ['RELEASE_DATE','TAGS','GAME_MODES','GENRE','AUTHOR','PRODUCTION_COMPANIES']) {
                 expect(result[key]).toBe('');
             }
         }

@@ -353,7 +353,7 @@ export class StepExecutor {
       const input = parseJsonInput(rawInput);
       const locator = this.RecipeEngine.replaceVariablesinString(step.locator);
       Log.debug(`Extracting from JSON: locator "${locator}" from variable "${step.input}"`);
-      const output = jsonText(_.get(input, locator), step.config?.parameters);
+      const output = jsonText(input, locator, step.config?.parameters);
       Log.debug(`Extracted value: "${output}"`);
       return output
     }
