@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "imdb_videogames",
   "list_type": "videogames",
-  "engine_version": 24,
+  "engine_version": 27,
   "title": "IMDB Videogames",
   "description": "A recipe to get a list of videogames",
   "urls": [
@@ -149,7 +149,7 @@
           "Content-Type": "application/json",
           "x-imdb-client-name": "imdb-web-next-localized"
         },
-        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating voteCount } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
+        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id releaseDate { year month day } companyCredits(first: 25, filter: {categories: [\\\"production\\\"]}) { edges { node { company { companyText { text } } attributes { text } } } } keywords(first: 250) { edges { node { text } } } credits(first: 20, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating voteCount } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
       },
       "description": "Get videogame details using IMDB GraphQL API"
     },
@@ -219,14 +219,203 @@
     },
     {
       "command": "json_store_text",
-      "locator": "data.title.genres.genres.[0].text",
+      "locator": "data.title.keywords.edges",
+      "input": "$JSON",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "mappedList",
+          "field": "node.text",
+          "map.playstation 1": "PlayStation",
+          "map.ps1": "PlayStation",
+          "map.playstation": "PlayStation",
+          "map.ps2": "PlayStation 2",
+          "map.playstation 2": "PlayStation 2",
+          "map.ps3": "PlayStation 3",
+          "map.playstation 3": "PlayStation 3",
+          "map.ps4": "PlayStation 4",
+          "map.playstation 4": "PlayStation 4",
+          "map.ps5": "PlayStation 5",
+          "map.playstation 5": "PlayStation 5",
+          "map.playstation portable": "PSP",
+          "map.psp": "PSP",
+          "map.playstation vita": "PS Vita",
+          "map.ps vita": "PS Vita",
+          "map.playstation vr": "PlayStation VR",
+          "map.playstation vr 2": "PlayStation VR2",
+          "map.playstation vr2": "PlayStation VR2",
+          "map.xbox": "Xbox",
+          "map.xbox 360": "Xbox 360",
+          "map.xbox one": "Xbox One",
+          "map.xbox series x": "Xbox Series X",
+          "map.xbox series x s": "Xbox Series X/S",
+          "map.xbox series x/s": "Xbox Series X/S",
+          "map.xbox series s": "Xbox Series S",
+          "map.nintendo switch": "Nintendo Switch",
+          "map.nintendo switch 2": "Nintendo Switch 2",
+          "map.wii": "Nintendo Wii",
+          "map.nintendo wii": "Nintendo Wii",
+          "map.nintendo wii u": "Wii U",
+          "map.wii u": "Wii U",
+          "map.nintendo gamecube": "GameCube",
+          "map.gamecube": "GameCube",
+          "map.nintendo 64": "Nintendo 64",
+          "map.nintendo entertainment system": "NES",
+          "map.nes": "NES",
+          "map.super nintendo": "SNES",
+          "map.super nintendo entertainment system": "SNES",
+          "map.snes": "SNES",
+          "map.game boy": "Game Boy",
+          "map.game boy color": "Game Boy Color",
+          "map.game boy advance": "Game Boy Advance",
+          "map.nintendo ds": "Nintendo DS",
+          "map.nintendo 3ds": "Nintendo 3DS",
+          "map.sega dreamcast": "Dreamcast",
+          "map.dreamcast": "Dreamcast",
+          "map.sega saturn": "Sega Saturn",
+          "map.sega mega drive": "Sega Genesis",
+          "map.sega genesis": "Sega Genesis",
+          "map.atari 2600": "Atari 2600",
+          "map.microsoft windows": "Windows",
+          "map.windows pc": "Windows",
+          "map.windows": "Windows",
+          "map.mac os x": "macOS",
+          "map.mac os": "macOS",
+          "map.macintosh": "macOS",
+          "map.macos": "macOS",
+          "map.linux": "Linux",
+          "map.ms-dos": "MS-DOS",
+          "map.amiga": "Amiga",
+          "map.commodore 64": "Commodore 64",
+          "map.android": "Android",
+          "map.iphone": "iOS",
+          "map.ios": "iOS",
+          "map.arcade": "Arcade"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.credits.edges",
+      "input": "$JSON",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "list",
+          "field": "node.name.nameText.text"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.genres.genres",
       "input": "$JSON",
       "output": {
         "name": "GENRE",
         "type": "string",
         "show": true
       },
-      "description": "Extract first genre"
+      "config": {
+        "parameters": {
+          "format": "list",
+          "field": "text"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.companyCredits.edges",
+      "input": "$JSON",
+      "output": {
+        "name": "DEVELOPER",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "list",
+          "field": "node.company.companyText.text",
+          "containsPath": "node.attributes.*.text",
+          "contains": "developed by"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.companyCredits.edges",
+      "input": "$JSON",
+      "output": {
+        "name": "PRODUCTION_COMPANIES",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "list",
+          "field": "node.company.companyText.text"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.keywords.edges",
+      "input": "$JSON",
+      "output": {
+        "name": "GAME_MODES",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "mappedList",
+          "field": "node.text",
+          "map.single player": "Single-player",
+          "map.single-player": "Single-player",
+          "map.multi player": "Multiplayer",
+          "map.multiplayer": "Multiplayer",
+          "map.co op": "Co-op",
+          "map.cooperative gameplay": "Co-op",
+          "map.cooperative play": "Co-op",
+          "map.co-op": "Co-op",
+          "map.local multiplayer": "Local multiplayer",
+          "map.online multiplayer": "Online multiplayer",
+          "map.split screen": "Split-screen",
+          "map.split-screen": "Split-screen"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.releaseDate",
+      "input": "$JSON",
+      "output": {
+        "name": "RELEASE_DATE",
+        "type": "date",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "isoDate"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.ratingsSummary.voteCount",
+      "input": "$JSON",
+      "output": {
+        "name": "VOTE_COUNT",
+        "type": "integer",
+        "show": true
+      }
     }
   ]
 }

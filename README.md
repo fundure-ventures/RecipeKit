@@ -272,6 +272,15 @@ For `json_store_text`, `input` must be a variable reference with a leading `$`, 
 - `array.[0]` - Access array index (0-based)
 - `results.[$i].name` - Use loop variable for index
 
+Engine 27 adds optional `config.parameters` formats to `json_store_text`. All parameters are strings.
+
+- `format: "list"` reads the relative `field` path from each array element, trims text, skips empty values and joins distinct values in source order with a comma and space.
+- `format: "mappedList"` also requires an exact lowercase lookup such as `"map.windows pc": "Windows"`. Unrecognized values are skipped and aliases are deduplicated after mapping.
+- Both list formats can filter rows with `containsPath` and `contains`. For example, `node.attributes.*.text` must include the exact string `developed by` to identify a developer.
+- `format: "isoDate"` accepts a complete, valid Gregorian object with integer `year`, `month` and `day`. It returns `YYYY-MM-DD` or empty text.
+
+The [videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` covers production credits, while `DEVELOPER` requires explicit attribution. No second request is made.
+
 ### Transform Commands
 
 #### `regex` - Apply Regular Expression

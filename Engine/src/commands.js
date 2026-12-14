@@ -1,3 +1,4 @@
+import { jsonText } from './jsonText.js';
 import { Log } from './logger.js';
 import _ from 'lodash';
 
@@ -352,7 +353,7 @@ export class StepExecutor {
       const input = parseJsonInput(rawInput);
       const locator = this.RecipeEngine.replaceVariablesinString(step.locator);
       Log.debug(`Extracting from JSON: locator "${locator}" from variable "${step.input}"`);
-      const output = _.get(input, locator);
+      const output = jsonText(_.get(input, locator), step.config?.parameters);
       Log.debug(`Extracted value: "${output}"`);
       return output
     }
