@@ -40,7 +40,7 @@ describe(RECIPE, () => {
         expect(result.PRODUCTION_COMPANIES).toContain('SCE Studio Cambridge');
         expect(result.GAME_MODES).toContain('Single-player');
         expect(result.RELEASE_DATE).toMatch(/^1998-\d{2}-\d{2}$/);
-        expect(result.VOTE_COUNT).toBeGreaterThan(0);
+        expect(result.VOTE_COUNT).toBeUndefined();
         expect(result.DESCRIPTION).toBeDefined();
         expect(result.RATING).toBeDefined();
         expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
@@ -68,13 +68,13 @@ describe('videogame metadata', () => {
             credits: { edges: ['A', 'B', 'A'].map(text => ({ node: { name: { nameText: { text } } } })) },
             companyCredits: { edges: [company('Studio'), company('Publisher')] },
             genres: { genres: [{text: 'Adventure'}, null, {}, {text: ' Action '}, {text: 'Action'}] },
-            ratingsSummary: { voteCount: 123 },
+            ratingsSummary: { aggregateRating: 8.5 },
             releaseYear: { year: 2018 }, releaseDate: { year: 2020, month: 2, day: 29 }
         });
         expect(result).toMatchObject({
             TAGS: 'PlayStation 5, Windows, Nintendo Switch 2', AUTHOR: 'A, B', GENRE: 'Adventure, Action',
             GAME_MODES: 'Multiplayer, Co-op', PRODUCTION_COMPANIES: 'Studio, Publisher',
-            VOTE_COUNT: 123, DATE: '2018', RELEASE_DATE: '2020-02-29'
+            RATING: 8.5, DATE: '2018', RELEASE_DATE: '2020-02-29'
         });
     });
 
