@@ -9,9 +9,14 @@ export function jsonText(value, parameters) {
         month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) return '';
     return [year, month, day].map(n => String(n).padStart(2, '0')).join('-');
   }
-  if (format !== 'list' && format !== 'mappedList') return value;
+  if (format !== 'list') return value;
   if (!Array.isArray(value)) return '';
 
+  const names = new Map();
+  for (const group of parameters.values?.split(',') ?? []) {
+    const labels = group.split('|').map(label => label.trim()).filter(Boolean);
+    for (const label of labels) names.set(label.toLowerCase(), labels[0]);
+  }
   const result = new Set();
   for (const item of value) {
     if (parameters.containsPath) {
@@ -21,12 +26,8 @@ export function jsonText(value, parameters) {
     }
     const raw = _.get(item, parameters.field);
     if (typeof raw !== 'string') continue;
-    let text = raw.trim();
-    if (format === 'mappedList') {
-      const key = text.toLowerCase();
-      if (!Object.hasOwn(parameters, 'map.' + key)) continue;
-      text = parameters['map.' + key];
-    }
+    const key = raw.trim();
+    const text = parameters.values == null ? key : names.get(key.toLowerCase());
     if (text) result.add(text);
   }
   return [...result].join(', ');
