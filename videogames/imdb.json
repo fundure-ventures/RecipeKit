@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "imdb_videogames",
   "list_type": "videogames",
-  "engine_version": 24,
+  "engine_version": 27,
   "title": "IMDB Videogames",
   "description": "A recipe to get a list of videogames",
   "urls": [
@@ -149,7 +149,7 @@
           "Content-Type": "application/json",
           "x-imdb-client-name": "imdb-web-next-localized"
         },
-        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating voteCount } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
+        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id releaseDate { year month day } companyCredits(first: 25, filter: {categories: [\\\"production\\\"]}) { edges { node { company { companyText { text } } } } } keywords(first: 250) { edges { node { text } } } credits(first: 20, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
       },
       "description": "Get videogame details using IMDB GraphQL API"
     },
@@ -219,14 +219,78 @@
     },
     {
       "command": "json_store_text",
-      "locator": "data.title.genres.genres.[0].text",
+      "locator": "data.title.keywords.edges.*.node.text",
+      "input": "$JSON",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "values": "PlayStation|playstation 1|ps1, PlayStation 2|ps2, PlayStation 3|ps3, PlayStation 4|ps4, PlayStation 5|ps5, PSP|playstation portable, PS Vita|playstation vita, PlayStation VR, PlayStation VR2|playstation vr 2, Xbox, Xbox 360, Xbox One, Xbox Series X, Xbox Series X/S|xbox series x s, Xbox Series S, Nintendo Switch, Nintendo Switch 2, Nintendo Wii|wii, Wii U|nintendo wii u, GameCube|nintendo gamecube, Nintendo 64, NES|nintendo entertainment system, SNES|super nintendo|super nintendo entertainment system, Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS, Dreamcast|sega dreamcast, Sega Saturn, Sega Genesis|sega mega drive, Atari 2600, Windows|microsoft windows|windows pc, macOS|mac os x|mac os|macintosh, Linux, MS-DOS, Amiga, Commodore 64, Android, iOS|iphone, Arcade"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.credits.edges.*.node.name.nameText.text",
+      "input": "$JSON",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.genres.genres.*.text",
       "input": "$JSON",
       "output": {
         "name": "GENRE",
         "type": "string",
         "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.companyCredits.edges.*.node.company.companyText.text",
+      "input": "$JSON",
+      "output": {
+        "name": "PRODUCTION_COMPANIES",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.keywords.edges.*.node.text",
+      "input": "$JSON",
+      "output": {
+        "name": "GAME_MODES",
+        "type": "string",
+        "show": true
       },
-      "description": "Extract first genre"
+      "config": {
+        "parameters": {
+          "values": "Single-player|single player, Multiplayer|multi player, Co-op|co op|cooperative gameplay|cooperative play, Local multiplayer, Online multiplayer, Split-screen|split screen"
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "data.title.releaseDate",
+      "input": "$JSON",
+      "output": {
+        "name": "RELEASE_DATE",
+        "type": "date",
+        "show": true
+      },
+      "config": {
+        "parameters": {
+          "format": "isoDate"
+        }
+      }
     }
   ]
 }
