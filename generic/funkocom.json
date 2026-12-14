@@ -18,6 +18,7 @@
       "url": "https://funko.com/search/?q=$INPUT",
       "config": {
         "js": true,
+        "early_extraction": "funko_search",
         "timeout": 5000
       },
       "description": "Load Funko search results"

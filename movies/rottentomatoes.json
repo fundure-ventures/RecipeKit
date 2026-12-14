@@ -17,6 +17,7 @@
       "url": "https://www.rottentomatoes.com/search?search=$INPUT",
       "config": {
         "js": true,
+        "early_extraction": "rotten_tomatoes_search",
         "timeout": 1
       },
       "description": "Searches movies by title"

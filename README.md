@@ -138,7 +138,34 @@ Loads a webpage in a headless browser.
 | `headers` | object | null | Custom HTTP headers |
 | `early_extraction` | string | omitted | Optional profile for reading autocomplete results during a single WebView navigation |
 
-Supported iOS clients recognize `vivino_explore`, `tmdb_movies` and `tmdb_tv_shows` on the first autocomplete `load` only. The client checks the host and recipe structure. Vivino needs a valid populated matches array. TMDB needs five complete cards. If the profile is unknown, unsupported or incomplete, normal navigation and the existing extraction steps still apply. Keep all fallback steps intact. Remove this key to disable the optimization on the next recipe refresh. The field is optional and does not raise the minimum engine version.
+#### Early extraction
+
+On supported clients a single web autocomplete navigation can finish as soon as the page contains the required data. This avoids waiting for unrelated resources. The client uses the existing WebView and makes no parallel HTTP request.
+
+Add `early_extraction` to the existing first `load` configuration in `autocomplete_steps`. Preserve the other options and all subsequent commands. For example, [Funko](generic/funkocom.json) uses this load step.
+
+```json
+{
+  "command": "load",
+  "url": "https://funko.com/search/?q=$INPUT",
+  "config": {
+    "js": true,
+    "early_extraction": "funko_search",
+    "timeout": 5000
+  }
+}
+```
+
+| Profile | Required data |
+| --- | --- |
+| [`vivino_explore`](wines/vivino.json) | Populated wine matches in the page’s structured data |
+| [`tmdb_movies`](movies/tmdb.json) and [`tmdb_tv_shows`](tv_shows/tmdb.json) | Five complete cards in the requested movie or TV section |
+| [`funko_search`](generic/funkocom.json) | All counted products with titles, links and images at DOMContentLoaded |
+| [`rotten_tomatoes_search`](movies/rottentomatoes.json) | Five row positions with titles, links and images across the parsed result groups |
+
+The client checks the HTTPS host, main frame and expected recipe layout. A supported snapshot feeds the normal extraction commands. Missing data, unknown profiles and unsupported clients keep the normal page load. Multi-page flows, API requests and item details are outside this optimization. The optional key leaves the minimum engine version unchanged.
+
+New profiles require client support. Compare the results with and without the key, including every title, subtitle, link, cover and their order. Test short and empty searches as well as a full page. Time the final results in both run orders to account for caching. To disable early extraction, remove the key and refresh the recipe.
 
 #### `api_request` - Fetch JSON from API
 
