@@ -84,55 +84,8 @@
     },
     {
       "command": "store_attribute",
-      "locator": "ul.covers li:nth-child($i) a",
-      "attribute_name": "style",
-      "output": {
-        "name": "BACKGROUND$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store_attribute",
-      "locator": "ul.covers li:nth-child($i) a",
-      "attribute_name": "data-bg",
-      "output": {
-        "name": "BACKGROUND$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$BACKGROUND$i",
-      "expression": "\\d+\\/\\d+\\_\\d+",
-      "output": {
-        "name": "COVER$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store",
-      "input": "https://cdn.anisearch.com/images/anime/cover/$COVER$i.webp",
+      "locator": "ul.covers li:nth-child($i) a img",
+      "attribute_name": "src",
       "output": {
         "name": "COVER$i"
       },
