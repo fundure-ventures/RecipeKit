@@ -19,6 +19,7 @@
       "url": "https://www.vivino.com/explore?search_term=$INPUT&include_non_buyable_wines=true",
       "description": "Search Vivino's full catalog, including wines currently unavailable for purchase",
       "config": {
+        "early_extraction": "vivino_explore",
         "timeout": 1,
         "js": true
       }

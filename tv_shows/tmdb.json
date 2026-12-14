@@ -15,7 +15,10 @@
     {
       "command": "load",
       "url": "https://www.themoviedb.org/search/tv?language=$SYSTEM_LANGUAGE&query=$INPUT",
-      "description": "Searches movies by title"
+      "description": "Searches movies by title",
+      "config": {
+        "early_extraction": "tmdb_tv_shows"
+      }
     },
     {
       "command": "store_attribute",

@@ -136,6 +136,9 @@ Loads a webpage in a headless browser.
 | `js` | boolean | false | Wait for JavaScript to execute |
 | `timeout` | integer | 30000 | Timeout in milliseconds |
 | `headers` | object | null | Custom HTTP headers |
+| `early_extraction` | string | omitted | Optional profile for reading autocomplete results during a single WebView navigation |
+
+Supported iOS clients recognize `vivino_explore`, `tmdb_movies` and `tmdb_tv_shows` on the first autocomplete `load` only. The client checks the host and recipe structure. Vivino needs a valid populated matches array. TMDB needs five complete cards. If the profile is unknown, unsupported or incomplete, normal navigation and the existing extraction steps still apply. Keep all fallback steps intact. Remove this key to disable the optimization on the next recipe refresh. The field is optional and does not raise the minimum engine version.
 
 #### `api_request` - Fetch JSON from API
 
