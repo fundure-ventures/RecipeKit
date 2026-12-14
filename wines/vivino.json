@@ -259,170 +259,112 @@
       "description": "Saves the URL of the detail"
     },
     {
-      "command": "store_text",
-      "locator": "title",
+      "command": "store_attribute",
+      "locator": "#ssr-wine-page-top-section",
+      "attribute_name": "data-ssr-props",
       "output": {
-        "name": "WINERY",
-        "type": "string",
-        "show": true
+        "name": "WINE_PAGE",
+        "type": "json",
+        "show": false
       },
-      "description": "Saves the winery of the wine"
+      "description": "Read the selected wine once, independently of other vintages and recommendations."
     },
     {
-      "command": "regex",
-      "input": "$WINERY",
-      "expression": "[^\\|]*",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.name",
       "output": {
         "name": "TITLE",
         "type": "string",
         "show": true
       },
-      "description": "Applies a regular expression to get just the title"
+      "description": "Use the title of the selected wine."
     },
     {
-      "command": "store",
-      "input": "$TITLE",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.wine.winery.name",
       "output": {
         "name": "WINERY",
         "type": "string",
         "show": true
       },
-      "description": ""
+      "description": "Keep the producer separate from the wine title."
     },
     {
-      "command": "store_text",
-      "locator": "*[class*='vintage']",
-      "output": {
-        "name": "STYLE_TEXT",
-        "type": "string",
-        "show": false
-      },
-      "description": "Gets text from vintage element"
-    },
-    {
-      "command": "regex",
-      "input": "$STYLE_TEXT",
-      "expression": "(\\d{4})",
-      "output": {
-        "name": "STYLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extracts only the year (e.g. 2020) and stores as STYLE"
-    },
-    {
-      "command": "store_text",
-      "locator": "[class^=vivinoRating_averageValue]",
-      "output": {
-        "name": "RATING_RAW"
-      },
-      "description": "Gets the rating text with comma (e.g. 3,7)"
-    },
-    {
-      "command": "regex",
-      "input": "$RATING_RAW",
-      "expression": "^([^,]*)",
-      "output": {
-        "name": "RATING_LEFT"
-      },
-      "description": "Extracts left part before comma"
-    },
-    {
-      "command": "regex",
-      "input": "$RATING_RAW",
-      "expression": "(?<=,)(.*)",
-      "output": {
-        "name": "RATING_RIGHT"
-      },
-      "description": "Extracts right part after comma"
-    },
-    {
-      "command": "store",
-      "input": "$RATING_LEFT.$RATING_RIGHT",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.statistics.ratings_average",
       "output": {
         "name": "RATING",
         "type": "float",
         "show": true
       },
-      "description": "Combines both parts with dot (3.7)"
+      "description": "Read only the selected wine rating, independent of locale."
     },
     {
       "command": "store_text",
-      "locator": "*[class*='purchaseAvailability__currentPrice']",
+      "locator": "[class*='purchaseAvailability__currentPrice']",
       "output": {
         "name": "PRICE_TEXT",
         "type": "string",
         "show": false
       },
-      "description": "Gets the price text (e.g. 6,50 €)"
+      "description": "Read the current bottle price, excluding struck-through prices. Avoid the leading * that overmatches in SwiftSoup."
     },
     {
       "command": "regex",
       "input": "$PRICE_TEXT",
-      "expression": "(\\d+)[,.]",
-      "output": {
-        "name": "PRICE_INT"
-      },
-      "description": "Extracts integer part of price"
-    },
-    {
-      "command": "regex",
-      "input": "$PRICE_TEXT",
-      "expression": "[,.](\\d+)",
-      "output": {
-        "name": "PRICE_DEC"
-      },
-      "description": "Extracts decimal part of price"
-    },
-    {
-      "command": "store",
-      "input": "$PRICE_INT.$PRICE_DEC",
+      "expression": "^(?:[$£¥฿\\u20A0-\\u20C0]\\s*\\d+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?\\s*[$£¥฿\\u20A0-\\u20C0])$|$",
       "output": {
         "name": "PRICE",
-        "type": "float",
+        "type": "string",
         "show": true
       },
-      "description": "Combines integer and decimal with dot separator"
+      "description": "Keep one unambiguous amount with its currency for Money. Match the empty end position otherwise."
     },
     {
       "command": "store_text",
-      "locator": "a[href*='/grapes/']",
+      "locator": "td[class*='wineFacts__fact']:has(a[href*='/grapes/'])",
       "output": {
         "name": "GRAPES",
         "type": "string",
         "show": true
       },
-      "description": "Field: Type of grape"
+      "description": "Read the grape cell once, preserving blends without repeating breadcrumb links."
     },
     {
-      "command": "store_text",
-      "locator": "table[class*='wineFacts__wineFacts'] tr[data-testid='wineFactRow']:nth-child(4) td[class*='wineFacts__fact'] a",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.wine.style.name",
       "output": {
-        "name": "VINTAGE",
+        "name": "STYLE",
         "type": "string",
         "show": true
       },
-      "description": "Field: Saves the wine style as VINTAGE from wineFacts table row 4"
+      "description": "Keep the regional wine style separate from the year."
     },
     {
-      "command": "store_text",
-      "locator": "a[href*='/wine-countries/'], a[href*='/countries/'], *[class*='country'] a, *[data-testid*='country']",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.wine.region.country.name",
       "output": {
         "name": "COUNTRY",
         "type": "string",
         "show": true
       },
-      "description": "Saves the country"
+      "description": "Country of the selected wine."
     },
     {
-      "command": "store_text",
-      "locator": "a[href*='/wine-regions/']",
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.wine.region.name",
       "output": {
         "name": "PLACE",
         "type": "string",
         "show": true
       },
-      "description": "Saves the description"
+      "description": "Region of the selected wine."
     },
     {
       "command": "store",
@@ -470,6 +412,38 @@
         "name": "URL_SALE"
       },
       "description": "Field: Saves the url to sale the product"
+    },
+    {
+      "command": "json_store_text",
+      "input": "$WINE_PAGE",
+      "locator": "vintage.year",
+      "output": {
+        "name": "VINTAGE_YEAR",
+        "type": "string",
+        "show": false
+      },
+      "description": "Read the selected vintage when the page is vintage-specific."
+    },
+    {
+      "command": "store",
+      "input": "$URL&year=$VINTAGE_YEAR",
+      "output": {
+        "name": "YEAR_SOURCES",
+        "type": "string",
+        "show": false
+      },
+      "description": "Vivino redirects vintage links to a master wine URL with a year fragment. Never use a merchant offer year."
+    },
+    {
+      "command": "regex",
+      "input": "$YEAR_SOURCES",
+      "expression": "(?<=[#?&]year=)(?:1\\d{3}|20\\d{2})(?=[&#]|$)|$",
+      "output": {
+        "name": "VINTAGE",
+        "type": "string",
+        "show": true
+      },
+      "description": "Use only an explicit four-digit vintage. Leave master wines without a year."
     }
   ]
 }
