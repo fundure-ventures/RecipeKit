@@ -68,6 +68,12 @@
 
     "ADDRESS":          { "type": "string",  "role": "attribute_label" },
     "PHONE":            { "type": "string",  "role": "attribute_label" },
+    "STARS":            { "type": "string",  "role": "attribute_label" },
+    "FORKS":            { "type": "string",  "role": "attribute_label" },
+    "LICENSE":          { "type": "string",  "role": "attribute_label" },
+    "TOPICS":           { "type": "string",  "role": "attribute_label" },
+    "LANGUAGE":         { "type": "string",  "role": "attribute_label" },
+    "LAST_COMMIT":      { "type": "string",  "role": "attribute_label" },
     "WEBSITE":          { "type": "string",  "role": "link" },
     "ORIENTATIVE_PRICE": { "type": "string", "role": "attribute_label" },
     "COORDS":           { "type": "string",  "role": "map_view" },

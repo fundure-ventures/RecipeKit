@@ -1,0 +1,179 @@
+{
+  "recipe_shortcut": "githubcom",
+  "list_type": "generic",
+  "engine_version": 26,
+  "title": "GitHub",
+  "description": "Save GitHub links and enrich public repository previews",
+  "urls": [
+    "https://github.com/",
+    "https://www.github.com/"
+  ],
+  "headers": {
+    "Accept-Language": "en-UK,en",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": true,
+        "timeout": 5000
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "head > title",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE",
+      "expression": "^GitHub - [\\w-]+/([\\w.-]+)(?:: | · GitHub|$)",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$DESCRIPTION",
+      "expression": "^(.+?)(?: - [\\w-]+/[\\w.-]+|\\.? Contribute to [\\w-]+/[\\w.-]+ development by creating an account on GitHub\\.)$",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "link[rel='icon']",
+      "attribute_name": "href",
+      "output": {
+        "name": "FAVICON",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "#repo-title-component img[data-testid=github-avatar]",
+      "attribute_name": "alt",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "#repo-title-component img[data-testid=github-avatar]",
+      "attribute_name": "src",
+      "output": {
+        "name": "ICON",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "react-app[app-name=code-view] div[class*='HideWhenNarrow'] .octicon-star + strong",
+      "output": {
+        "name": "STARS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "react-app[app-name=code-view] div[class*='HideWhenNarrow'] a[href$='/forks'] strong",
+      "output": {
+        "name": "FORKS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "react-app[app-name=code-view] div[class*='HideWhenNarrow'] a:not([href^='#License-']) .octicon-law + span",
+      "output": {
+        "name": "LICENSE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "react-app[app-name=code-view] div[class*='HideWhenNarrow'] span[class*='websiteLink'] a",
+      "attribute_name": "href",
+      "output": {
+        "name": "WEBSITE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "react-app[app-name=code-view] div[class*='HideWhenNarrow'] a[href^='/topics/']",
+      "output": {
+        "name": "TOPICS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "div[class*='sidebarSection'] li:first-child a[href*='/search?l='] span[itemprop=keywords]",
+      "output": {
+        "name": "LANGUAGE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "react-app[app-name=code-view]:has(div[class*='insightStats']) [data-testid=latest-commit-details] relative-time",
+      "attribute_name": "datetime",
+      "output": {
+        "name": "LAST_COMMIT",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}
