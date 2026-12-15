@@ -2,14 +2,16 @@
   "recipe_shortcut": "twitter_generic",
   "list_type": "generic",
   "engine_version": 10,
-  "title": "Twitter Generic",
-  "description": "Load a twitter url correctly in generic lists",
+  "title": "X (Twitter) Generic",
+  "description": "Extract public post and profile metadata from X and Twitter links",
   "urls": [
-    "https://mobile.twitter.com",
-    "https://twitter.com",
+    "https://mobile.twitter.com/",
+    "https://www.twitter.com/",
+    "https://twitter.com/",
     "twitter.com",
-    "https://mobile.x.com",
-    "https://x.com",
+    "https://mobile.x.com/",
+    "https://www.x.com/",
+    "https://x.com/",
     "x.com",
     "t.co"
   ],
@@ -23,22 +25,32 @@
       "command": "load",
       "url": "$INPUT",
       "config": {
-        "js": true,
-        "timeout": 2
+        "js": false
       }
     },
     {
-      "command": "store_text",
-      "locator": "[data-testid='User-Name']",
+      "command": "store_attribute",
+      "locator": "meta[property='og:title'][content*='(@']",
+      "attribute_name": "content",
       "output": {
-        "name": "AUTHOR_RAW",
+        "name": "TITLE_RAW",
         "type": "string"
       }
     },
     {
       "command": "regex",
-      "input": "$AUTHOR_RAW",
-      "expression": "^(.+?)@",
+      "input": "$TITLE_RAW",
+      "expression": "^.+\\(@[A-Za-z0-9_]+\\)",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE_RAW",
+      "expression": "^(.+?)\\s+\\(@[A-Za-z0-9_]+\\)",
       "output": {
         "name": "AUTHOR",
         "type": "string",
@@ -46,8 +58,28 @@
       }
     },
     {
-      "command": "store_text",
-      "locator": "[data-testid='tweetText']",
+      "command": "store_attribute",
+      "locator": "meta[name='twitter:creator'][content^='@']",
+      "attribute_name": "content",
+      "output": {
+        "name": "CREATOR_RAW",
+        "type": "string"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$CREATOR_RAW",
+      "expression": "^@([A-Za-z0-9_]+)$",
+      "output": {
+        "name": "USERNAME",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "head:has(meta[name='twitter:creator']) meta[property='og:description']",
+      "attribute_name": "content",
       "output": {
         "name": "DESCRIPTION",
         "type": "string",
@@ -55,43 +87,9 @@
       }
     },
     {
-      "command": "store_text",
-      "locator": "a[href*='likes']",
-      "output": {
-        "name": "FAVS_RAW"
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$FAVS_RAW",
-      "expression": "(\\d+)",
-      "output": {
-        "name": "FAVS",
-        "type": "string",
-        "show": true
-      }
-    },
-    {
-      "command": "store_text",
-      "locator": "a[href*='retweets']",
-      "output": {
-        "name": "RETWEETS_RAW"
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$RETWEETS_RAW",
-      "expression": "(\\d+)",
-      "output": {
-        "name": "RETWEETS",
-        "type": "string",
-        "show": true
-      }
-    },
-    {
       "command": "store_attribute",
-      "locator": "[data-testid='tweetPhoto'] img",
-      "attribute_name": "src",
+      "locator": "meta[property='og:image'][content^='https://pbs.twimg.com/']:not([content*='profile_images/'])",
+      "attribute_name": "content",
       "output": {
         "name": "COVER",
         "type": "string",
@@ -100,8 +98,8 @@
     },
     {
       "command": "store_attribute",
-      "locator": "[data-testid*='UserAvatar-Container-'] img",
-      "attribute_name": "src",
+      "locator": "meta[property='og:image'][content*='profile_images/']",
+      "attribute_name": "content",
       "output": {
         "name": "AVATAR",
         "type": "string",
@@ -109,8 +107,9 @@
       }
     },
     {
-      "command": "store_text",
-      "locator": "time",
+      "command": "store_attribute",
+      "locator": "meta[property='article:published_time']",
+      "attribute_name": "content",
       "output": {
         "name": "DATE",
         "type": "string",
