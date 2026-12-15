@@ -49,29 +49,36 @@
     },
     {
       "command": "regex",
-      "input": "$TITLE_RAW",
-      "expression": "^(.+?)\\s+\\(@[A-Za-z0-9_]+\\)",
+      "input": "$TITLE",
+      "expression": "^(.+)\\s+\\(@[A-Za-z0-9_]+\\)$",
       "output": {
-        "name": "AUTHOR",
-        "type": "string",
-        "show": true
-      }
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='twitter:creator'][content^='@']",
-      "attribute_name": "content",
-      "output": {
-        "name": "CREATOR_RAW",
+        "name": "DISPLAY_NAME",
         "type": "string"
       }
     },
     {
       "command": "regex",
-      "input": "$CREATOR_RAW",
-      "expression": "^@([A-Za-z0-9_]+)$",
+      "input": "$TITLE",
+      "expression": "\\((@[A-Za-z0-9_]+)\\)$",
       "output": {
-        "name": "USERNAME",
+        "name": "POST_HANDLE",
+        "type": "string"
+      }
+    },
+    {
+      "command": "store",
+      "input": "$DISPLAY_NAME $POST_HANDLE",
+      "output": {
+        "name": "AUTHOR_RAW",
+        "type": "string"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$AUTHOR_RAW",
+      "expression": "^.+ @[A-Za-z0-9_]+$",
+      "output": {
+        "name": "AUTHOR",
         "type": "string",
         "show": true
       }
