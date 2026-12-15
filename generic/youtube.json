@@ -3,12 +3,10 @@
   "list_type": "generic",
   "engine_version": 25,
   "title": "YouTube Generic",
-  "description": "Loads YouTube video URLs into generic lists",
+  "description": "Extract public video metadata for YouTube and youtu.be links",
   "urls": [
     "https://www.youtube.com/watch",
     "https://youtube.com/watch",
-    "https://m.youtube.com/",
-    "m.youtube.com/",
     "https://m.youtube.com/watch",
     "https://www.youtube.com/live/",
     "https://youtube.com/live/",
@@ -29,190 +27,126 @@
       "command": "load",
       "url": "$INPUT",
       "config": {
-        "js": true
-      },
-      "description": "Load the url"
-    },
-    {
-      "command": "store_url",
-      "output": {
-        "name": "URL"
-      },
-      "description": "Saves the URL of the detail"
-    },
-    {
-      "command": "store_text",
-      "locator": "head > title",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the title"
+        "js": false
+      }
     },
     {
       "command": "store_attribute",
-      "locator": "meta[property='twitter:title']",
+      "locator": "meta[property='og:title'], meta[name='twitter:title']",
       "attribute_name": "content",
       "output": {
         "name": "TITLE",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the title from the twitter card metas."
+      }
     },
     {
       "command": "store_attribute",
-      "locator": "meta[name='og:title']",
-      "attribute_name": "content",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the title"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[property='og:title']",
-      "attribute_name": "content",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the title"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "link[rel^=icon]",
-      "attribute_name": "href",
-      "output": {
-        "name": "ICON",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the icon, in case no image."
-    },
-    {
-      "command": "store_attribute",
-      "locator": "link[rel='apple-touch-icon-precomposed'][sizes='180x180']",
-      "attribute_name": "href",
-      "output": {
-        "name": "ICON",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the icon, in case no image."
-    },
-    {
-      "command": "store_attribute",
-      "locator": "link[rel='apple-touch-icon'][sizes='180x180']",
-      "attribute_name": "href",
-      "output": {
-        "name": "ICON",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the icon, in case no image."
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='twitter:image']",
+      "locator": "meta[property='og:image'], meta[name='twitter:image']",
       "attribute_name": "content",
       "output": {
         "name": "COVER",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the image"
+      }
     },
     {
       "command": "store_attribute",
-      "locator": "meta[name='og:image']",
-      "attribute_name": "content",
-      "output": {
-        "name": "COVER",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the image"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[property='og:image']",
-      "attribute_name": "content",
-      "output": {
-        "name": "COVER",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the image"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='description']",
+      "locator": "meta[property='og:description'], meta[name='twitter:description']",
       "attribute_name": "content",
       "output": {
         "name": "DESCRIPTION",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the description"
+      }
     },
     {
       "command": "store_attribute",
-      "locator": "meta[name='og:description']",
-      "attribute_name": "content",
-      "output": {
-        "name": "DESCRIPTION",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the description"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[property='og:description']",
-      "attribute_name": "content",
-      "output": {
-        "name": "DESCRIPTION",
-        "type": "string",
-        "show": true
-      },
-      "description": "Saves the description"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='author']",
+      "locator": "[itemprop='author'] [itemprop='name']",
       "attribute_name": "content",
       "output": {
         "name": "AUTHOR",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the autho of the article."
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[itemprop='duration']",
+      "attribute_name": "content",
+      "output": {
+        "name": "DURATION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[itemprop='datePublished']",
+      "attribute_name": "content",
+      "output": {
+        "name": "PUBLISHED_RAW",
+        "type": "string"
+      }
     },
     {
       "command": "regex",
-      "input": "$URL",
-      "expression": "(?:https?:\\/\\/)?(?:[^@\\/\\n]+@)?(?:www\\.)?([^:\\/?\\n]+)",
+      "input": "$PUBLISHED_RAW",
+      "expression": "^\\d{4}-\\d{2}-\\d{2}",
+      "output": {
+        "name": "DATE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[itemprop='genre']",
+      "attribute_name": "content",
+      "output": {
+        "name": "GENRE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[itemprop='interactionType'][content$='/WatchAction'] + meta[itemprop='userInteractionCount']",
+      "attribute_name": "content",
+      "output": {
+        "name": "VIEWS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "link[rel='icon'][sizes='144x144'][href^='https://']",
+      "attribute_name": "href",
+      "output": {
+        "name": "ICON",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "link[rel='icon'][sizes='32x32'][href^='https://']",
+      "attribute_name": "href",
       "output": {
         "name": "FAVICON",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the favicon from the twitter card metas."
+      }
     },
     {
       "command": "store",
-      "input": "https://www.google.com/s2/favicons?sz=32&domain=$FAVICON",
+      "input": "$FAVICON",
       "output": {
-        "name": "FAVICON",
+        "name": "FAVICON_URL",
         "type": "string",
         "show": true
-      },
-      "description": "Saves the favicon"
+      }
     }
   ]
 }
