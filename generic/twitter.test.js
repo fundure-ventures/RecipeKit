@@ -29,8 +29,8 @@ describe("twitter.json", () => {
             <meta property="article:published_time" content="2026-03-09T09:49:29.000Z">
         `);
         expect(post.TITLE).toBe("Listy (App) (@listy_app)");
-        expect(post.AUTHOR).toBe("Listy (App)");
-        expect(post.USERNAME).toBe("listy_app");
+        expect(post.AUTHOR).toBe("Listy (App) @listy_app");
+        expect(post).not.toHaveProperty("USERNAME");
         expect(post.DESCRIPTION).toBe("Books & movies");
         expect(post.COVER).toBe("https://pbs.twimg.com/media/photo?format=webp&name=large");
         expect(post.AVATAR).toBeFalsy();
@@ -44,10 +44,19 @@ describe("twitter.json", () => {
             <meta property="og:description" content="Hola">
             <meta property="og:image" content="https://pbs.twimg.com/profile_images/123/avatar.png">
         `);
-        expect(post.AUTHOR).toBe("Listy");
+        expect(post.AUTHOR).toBe("Listy @listy");
+        expect(post).not.toHaveProperty("USERNAME");
         expect(post.AVATAR).toBe("https://pbs.twimg.com/profile_images/123/avatar.png");
         expect(post.COVER).toBeFalsy();
         expect(post.DATE).toBeFalsy();
+    });
+
+    test("keeps the handle from the display title when creator metadata is missing", async () => {
+        const profile = await extract("https://x.com/listy_app", `
+            <meta property="og:title" content="Listy 📚 (@listy_app) / X">
+        `);
+        expect(profile.AUTHOR).toBe("Listy 📚 @listy_app");
+        expect(profile).not.toHaveProperty("USERNAME");
     });
 
     test("ignores site branding when a post is unavailable", async () => {
