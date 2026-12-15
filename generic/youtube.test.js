@@ -31,6 +31,10 @@ describe("youtube.json", () => {
             <div><meta itemprop="interactionType" content="https://schema.org/LikeAction"><meta itemprop="userInteractionCount" content="99"></div>
             <div><meta itemprop="interactionType" content="https://schema.org/WatchAction"><meta itemprop="userInteractionCount" content="12345"></div>
             <meta itemprop="datePublished" content="2014-11-10T23:30:55-08:00">
+            <meta name="keywords" content="video, sharing, camera phone">
+            <meta itemprop="keywords" content="blender, animation, 4K">
+            <meta property="og:video:tag" content="blender">
+            <meta property="og:video:tag" content="animation">
             <meta itemprop="genre" content="Film &amp; Animation">
         `);
         expect(video.TITLE).toBe("A film");
@@ -40,9 +44,23 @@ describe("youtube.json", () => {
         expect(video.DATE).toBe("2014-11-10");
         expect(video.DURATION).toBe("PT10M35S");
         expect(video.GENRE).toBe("Film & Animation");
+        expect(video.VIDEO_KEYWORDS).toBe("blender, animation, 4K");
+        expect(video.VIDEO_TAG).toBe("blender");
+        for (const key of ["VIDEO_KEYWORDS", "VIDEO_TAG"]) {
+            expect(recipe.url_steps.find(step => step.output?.name === key).output.show).toBe(false);
+        }
         expect(video.VIEWS).toBe("12345");
         expect(video.URL).toBeUndefined();
         expect(video.FAVICON_URL).toBe("https://www.youtube.com/favicon.png");
+    });
+
+    test("keeps a first Open Graph tag when the keyword list is missing", async () => {
+        const video = await extract("https://www.youtube.com/shorts/aqz-KE-bpKQ", `
+            <meta property="og:title" content="A tutorial">
+            <meta property="og:video:tag" content="Arts &amp; crafts">
+        `);
+        expect(video.VIDEO_TAG).toBe("Arts & crafts");
+        expect(video.VIDEO_KEYWORDS).toBeFalsy();
     });
 
     test("keeps a sparse video without inventing fields", async () => {
@@ -54,7 +72,7 @@ describe("youtube.json", () => {
         `);
         expect(video.TITLE).toBe("A live video");
         expect(video.COVER).toContain("hqdefault.jpg");
-        for (const key of ["AUTHOR", "DATE", "DURATION", "VIEWS"]) expect(video[key]).toBeFalsy();
+        for (const key of ["AUTHOR", "DATE", "DURATION", "VIEWS", "VIDEO_KEYWORDS", "VIDEO_TAG"]) expect(video[key]).toBeFalsy();
     });
 
     test("does not import the title or icon of a consent page", async () => {
@@ -62,6 +80,6 @@ describe("youtube.json", () => {
             <title>Before you continue to YouTube</title>
             <link rel="shortcut icon" href="//www.google.com/favicon.ico">
         `);
-        for (const key of ["TITLE", "COVER", "DESCRIPTION", "AUTHOR", "FAVICON", "FAVICON_URL"]) expect(video[key]).toBeFalsy();
+        for (const key of ["TITLE", "COVER", "DESCRIPTION", "AUTHOR", "FAVICON", "FAVICON_URL", "VIDEO_KEYWORDS", "VIDEO_TAG"]) expect(video[key]).toBeFalsy();
     });
 });

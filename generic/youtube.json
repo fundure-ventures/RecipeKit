@@ -147,6 +147,26 @@
         "type": "string",
         "show": true
       }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[itemprop='keywords']",
+      "attribute_name": "content",
+      "output": {
+        "name": "VIDEO_KEYWORDS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:video:tag']",
+      "attribute_name": "content",
+      "output": {
+        "name": "VIDEO_TAG",
+        "type": "string",
+        "show": false
+      }
     }
   ]
 }
