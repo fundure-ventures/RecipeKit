@@ -97,6 +97,12 @@
     "SIZE":             { "type": "string",  "role": "attribute_label" },
     "STORES":           { "type": "string",  "role": "attribute_label" },
 
+    "CONCENTRATION":    { "type": "string",  "role": "attribute_label" },
+    "TOP_NOTES":        { "type": "string",  "role": "attribute_label" },
+    "HEART_NOTES":      { "type": "string",  "role": "attribute_label" },
+    "BASE_NOTES":       { "type": "string",  "role": "attribute_label" },
+    "FRAGRANCE_NOTES":  { "type": "string",  "role": "attribute_label" },
+
     "AVATAR":           { "type": "string",  "role": "cover" },
     "RETWEETS":         { "type": "string",  "role": "slide_badge" },
     "FAVS":             { "type": "string",  "role": "slide_badge" },

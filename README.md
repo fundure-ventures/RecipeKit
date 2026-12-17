@@ -197,7 +197,7 @@ Extracts the text content from a DOM element.
 }
 ```
 
-**Note:** Uses `textContent.trim()`. Does NOT work on `<meta>` tags—use `store_attribute` instead.
+The CLI uses `textContent.trim()` by default. Set `config.parameters.format` to `"innerText"` to preserve spaces between rendered paragraphs, as RecipeCore does with SwiftSoup. Use `store_attribute` for `<meta>` tags.
 
 #### `store_attribute` - Extract Element Attribute
 
@@ -417,7 +417,7 @@ Each field in the schema has a `role` that determines how it renders in the app.
 
 ### URL Detail Fields
 
-The full list of 48 recognized detail fields is defined in `schema/fields.json` → `url_fields`. Common fields:
+The `url_fields` object in [the field schema](schema/fields.json) lists all recognized detail fields. The table covers the most common ones.
 
 | Field | Type | Role | Description |
 |-------|------|------|-------------|
@@ -440,6 +440,14 @@ For content-specific fields (wines, recipes, restaurants, etc.), refer to `schem
 Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_MS$i` and `TRACK_PREVIEW_URL$i` fields. The duration is for the full song in milliseconds. Duration and preview are optional. A single song uses index 1. Albums expose the catalog total in `TRACK_COUNT` and enumerate only the tracks returned by Apple. Artists use up to five tracks from the Apple Music page in one batch lookup.
 
 For Apple Music album links with an `i` parameter, select the song recipe to retrieve the individual track. Both recipes accept album paths because the host matches URL prefixes. Legacy links without a storefront use the US catalog.
+
+### Fragrantica shared links
+
+The [Fragrantica recipe](generic/fragranticacom.json) stays in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
+
+On English perfume pages, `TITLE` identifies the edition, `BRAND` the house, `AUTHOR` the perfumers, `DATE` the launch year, `CATEGORY` the olfactory family and `TAGS` the main accords. `RATING` uses Fragrantica's five-point scale. `COVER` prefers the original bottle image. `CONCENTRATION` requires an explicit indication in the name or product presentation.
+
+Preserve the order of `TOP_NOTES`, `HEART_NOTES` and `BASE_NOTES`. Use `FRAGRANCE_NOTES` for an unclassified composition. The CLI returns arrays for `store_array` fields and RecipeCore emits comma-separated strings.
 
 ---
 
