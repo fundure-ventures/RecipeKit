@@ -33,6 +33,24 @@ describe(RECIPE, () => {
 		expect(result.DATE).toBeDefined();
 		expect(result.GENRE).toBeDefined();
 		expect(result.PRICE).toBeDefined();
+		expect(result.ALBUM).toBe("Nevermind");
+		expect(result.TRACK_TITLE1).toBe(result.TITLE);
 		expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
 	}, TIMEOUT);
+
+    test.each([
+        "https://music.apple.com/es/album/marta-sebas-guille-y-los-demas/699849756?i=699851704&uo=4",
+        "https://music.apple.com/es/song/marta-sebas-guille-y-los-demas/699851704",
+        "https://itunes.apple.com/lookup?id=699851704&country=es",
+    ])("keeps the song ID and storefront for %s", async url => {
+        const result = await runEngine(`songs/${RECIPE}`, "url", url);
+        expect(result.AUTHOR).toBe("Amaral");
+        expect(result.ALBUM).toBe("Pájaros en la Cabeza");
+        expect(result.URL).toContain("music.apple.com/es/");
+        expect(result.URL).toContain("i=699851704");
+        expect(result.TRACK_TITLE1).toBe("Marta, Sebas, Guille y los Demás");
+        expect(Number(result.TRACK_DURATION_MS1)).toBeGreaterThan(200_000);
+        expect(result.TRACK_PREVIEW_URL1).toStartWith("https://");
+        expect(result.TRACK_TITLE2).toBeUndefined();
+    }, TIMEOUT);
 });

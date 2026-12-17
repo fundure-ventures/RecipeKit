@@ -1,4 +1,6 @@
 import { expect, test, describe } from "bun:test";
+import { RecipeEngine } from "../Engine/src/recipe.js";
+import albumRecipe from "./apple.json";
 import { runEngine, findEntry, loadEnvVariables } from '../Engine/utils/test_utils.js';
 
 // Add process.env variables from the .env file
@@ -24,15 +26,64 @@ describe(RECIPE, () => {
     expect(entry.URL).toMatch(/^https:\/\/music\.apple\.com\/[a-z]{2}\/album\/[^\/]+\/\d+(\?uo=4)?$/i);
   }, TIMEOUT);
 
-  test("--type url'", async () => {
-    const result = await runEngine(`albums/${RECIPE}`, "url", INPUT.URL);
+  test.each([
+    INPUT.URL,
+    INPUT.URL.replace("/us/", "/en/"),
+    INPUT.URL.replace("/us/", "/"),
+  ])("returns album and song details for %s", async url => {
+    const result = await runEngine(`albums/${RECIPE}`, "url", url);
 
     expect(result.TITLE).toBe(ENTRY.TITLE);
     expect(result.DATE).toBe("1975");
     expect(result.GENRE).toBe("Rock");
-    expect(result.AUTHOR).toBeDefined(ENTRY.SUBTITLE);
+    expect(result.AUTHOR).toBe(ENTRY.SUBTITLE);
+    expect(result.TRACK_TITLE1).toBe("Thunder Road");
     expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
 
+  }, TIMEOUT);
+
+  test("keeps track indexes when the catalog is partial or a preview is missing", async () => {
+    const engine = new RecipeEngine();
+    engine.set("JSON", {
+      results: [
+        { trackCount: 3 },
+        { trackName: "First" },
+        { trackName: "Second", trackTimeMillis: 132000, previewUrl: "https://example.com/preview" },
+      ],
+    });
+    const firstTrackStep = albumRecipe.url_steps.findIndex(step => step.output?.name === "TRACK_COUNT");
+    await engine.executeSteps(albumRecipe.url_steps.slice(firstTrackStep));
+
+    expect(Number(engine.get("TRACK_COUNT"))).toBe(3);
+    expect(engine.get("TRACK_TITLE1")).toBe("First");
+    expect(engine.get("TRACK_PREVIEW_URL1")).toBe("");
+    expect(engine.get("TRACK_TITLE2")).toBe("Second");
+    expect(Number(engine.get("TRACK_DURATION_MS2"))).toBe(132000);
+    expect(engine.get("TRACK_PREVIEW_URL2")).toBe("https://example.com/preview");
+    expect(engine.get("TRACK_TITLE3")).toBe("");
+  });
+
+  test("returns songs and previews from the album storefront", async () => {
+    const url = "https://music.apple.com/es/album/de-las-canciones-infinitas/6836433499";
+    const result = await runEngine(`albums/${RECIPE}`, "url", url);
+    const titles = Object.keys(result).filter(key => /^TRACK_TITLE\d+$/.test(key));
+
+    expect(result.TITLE).toBe("De las Canciones Infinitas");
+    expect(Number(result.TRACK_COUNT)).toBe(12);
+    expect(titles).toHaveLength(12);
+    expect(Object.keys(result).filter(key => /^TRACK_.*\d+$/.test(key)).sort()).toEqual(
+      titles.flatMap(key => [
+        key,
+        key.replace("TRACK_TITLE", "TRACK_DURATION_MS"),
+        key.replace("TRACK_TITLE", "TRACK_PREVIEW_URL"),
+      ]).sort()
+    );
+    expect(result.TRACK_TITLE1).toBe("Viento de Cara");
+    for (let index = 1; index <= titles.length; index += 1) {
+      expect(Number(result[`TRACK_DURATION_MS${index}`])).toBeGreaterThan(30_000);
+    }
+    expect(result.TRACK_PREVIEW_URL1).toMatch(/^https:\/\//);
+    expect(result.TRACK_TITLE12).toBe("Tecnicolor");
   }, TIMEOUT);
 });
 

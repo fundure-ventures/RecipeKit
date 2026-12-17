@@ -1,12 +1,30 @@
 {
   "recipe_shortcut": "apple_songs",
   "list_type": "songs",
-  "engine_version": 17,
+  "engine_version": 26,
   "title": "Apple Songs",
   "description": "Load songs from Apple",
   "urls": [
     "https://itunes.apple.com/search?media=music",
-    "https://itunes.apple.com"
+    "https://itunes.apple.com",
+    "https://music.apple.com/es/song/",
+    "https://music.apple.com/fr/song/",
+    "https://music.apple.com/it/song/",
+    "https://music.apple.com/jp/song/",
+    "https://music.apple.com/us/song/",
+    "https://music.apple.com/gb/song/",
+    "https://music.apple.com/de/song/",
+    "https://music.apple.com/ca/song/",
+    "https://music.apple.com/au/song/",
+    "https://music.apple.com/es/album/",
+    "https://music.apple.com/fr/album/",
+    "https://music.apple.com/it/album/",
+    "https://music.apple.com/jp/album/",
+    "https://music.apple.com/us/album/",
+    "https://music.apple.com/gb/album/",
+    "https://music.apple.com/de/album/",
+    "https://music.apple.com/ca/album/",
+    "https://music.apple.com/au/album/"
   ],
   "headers": {
     "Accept-Language": "en-UK,en",
@@ -90,7 +108,7 @@
     },
     {
       "command": "store",
-      "input": "https://itunes.apple.com/lookup?id=$ID$i",
+      "input": "https://itunes.apple.com/lookup?id=$ID$i&country=$SYSTEM_REGION",
       "output": {
         "name": "URL$i"
       },
@@ -106,11 +124,35 @@
   ],
   "url_steps": [
     {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "(?:^.*[?&]i=|[?&]id=|/song/(?:[^/?]+/)?)([0-9]+)(?=/?(?:[?&#]|$))",
+      "output": {
+        "name": "ID"
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT|us",
+      "output": {
+        "name": "STOREFRONT_INPUT"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$STOREFRONT_INPUT",
+      "expression": "(?:^(?:https?://)?(?:music|itunes)\\.apple\\.com/(?![Ee][Nn]/)(?=[A-Za-z]{2}/)|[?&]country=(?=[A-Za-z]{2}(?:&|\\||$))|\\|(?=[A-Za-z]{2}$))([A-Za-z]{2})",
+      "output": {
+        "name": "STOREFRONT"
+      },
+      "description": "Preserve the Apple storefront and use US for legacy links without a country."
+    },
+    {
       "command": "api_request",
       "output": {
         "name": "JSON"
       },
-      "url": "$INPUT",
+      "url": "https://itunes.apple.com/lookup?id=$ID&country=$STOREFRONT",
       "config": {
         "method": "GET"
       }
@@ -140,7 +182,9 @@
       "locator": "results.[0].trackViewUrl",
       "input": "$JSON",
       "output": {
-        "name": "URL"
+        "name": "URL",
+        "type": "string",
+        "show": true
       }
     },
     {
@@ -205,6 +249,56 @@
         "type": "date",
         "format": "YYYY",
         "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].collectionName",
+      "input": "$JSON",
+      "output": {
+        "name": "ALBUM",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackName",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_TITLE$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "1", "step": 1 }
+      },
+      "description": "Expose the single song at index 1 using the same track fields as albums and artists."
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackTimeMillis",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_DURATION_MS$i",
+        "type": "int",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "1", "step": 1 }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].previewUrl",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_PREVIEW_URL$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "1", "step": 1 }
       }
     }
   ]

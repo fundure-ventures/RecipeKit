@@ -435,6 +435,12 @@ The full list of 48 recognized detail fields is defined in `schema/fields.json` 
 
 For content-specific fields (wines, recipes, restaurants, etc.), refer to `schema/fields.json`.
 
+### Apple Music tracks
+
+Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_MS$i` and `TRACK_PREVIEW_URL$i` fields. The duration is for the full song in milliseconds. Duration and preview are optional. A single song uses index 1. Albums expose the catalog total in `TRACK_COUNT` and enumerate only the tracks returned by Apple. Artists use up to five tracks from the Apple Music page in one batch lookup.
+
+For Apple Music album links with an `i` parameter, select the song recipe to retrieve the individual track. Both recipes accept album paths because the host matches URL prefixes. Legacy links without a storefront use the US catalog.
+
 ---
 
 ## Content Types
