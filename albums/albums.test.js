@@ -42,6 +42,21 @@ describe(RECIPE, () => {
 
   }, TIMEOUT);
 
+  test.each([
+    ["https://music.apple.com/es/album/1989/1440935467?i=1440935469", "es"],
+    ["https://music.apple.com/gb/album/example/1440935467/#notes", "gb"],
+    ["https://itunes.apple.com/album/id1440935467?uo=4", "us"],
+    ["https://itunes.apple.com/search?term=1440935467&country=ca", "ca"],
+  ])("keeps the album ID and storefront for %s", async (input, country) => {
+    const engine = new RecipeEngine();
+    engine.setInput(input);
+    const request = albumRecipe.url_steps.findIndex(step => step.command === "api_request");
+    await engine.executeSteps(albumRecipe.url_steps.slice(0, request));
+    expect(engine.get("APIURL")).toBe(
+      `https://itunes.apple.com/lookup?id=1440935467&entity=song&country=${country}`
+    );
+  });
+
   test("keeps track indexes when the catalog is partial or a preview is missing", async () => {
     const engine = new RecipeEngine();
     engine.set("JSON", {

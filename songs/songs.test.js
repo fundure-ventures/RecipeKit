@@ -1,4 +1,6 @@
 import { expect, test, describe } from "bun:test";
+import { RecipeEngine } from "../Engine/src/recipe.js";
+import songRecipe from "./apple.json";
 import { runEngine, findEntry , loadEnvVariables } from '../Engine/utils/test_utils.js';
 
 // Add process.env variables from the .env file
@@ -37,6 +39,32 @@ describe(RECIPE, () => {
 		expect(result.TRACK_TITLE1).toBe(result.TITLE);
 		expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
 	}, TIMEOUT);
+
+    test.each([
+        ["https://music.apple.com/es/album/1989/12345?uo=4&i=67890#?i=111", "67890"],
+        ["https://music.apple.com/es/album/example/12345?id=333&i=67890&uo=4", "67890"],
+        ["https://music.apple.com/es/song/67890/?uo=4", "67890"],
+        ["https://music.apple.com/es/album/example/12345", "0"],
+        ["https://music.apple.com/es/album/example/12345?i=123abc", "0"],
+        ["https://music.apple.com/es/album/example/12345#?i=67890", "0"],
+    ])("only requests a song ID from the path or query of %s", async (input, id) => {
+        const engine = new RecipeEngine();
+        engine.setInput(input);
+        const request = songRecipe.url_steps.findIndex(step => step.command === "api_request");
+        await engine.executeSteps(songRecipe.url_steps.slice(0, request));
+        expect(engine.get("APIURL")).toBe(`https://itunes.apple.com/lookup?id=${id}&country=es`);
+    });
+
+    test.each([
+        "https://itunes.apple.com/search?media=music&entity=song&term=Coldplay",
+        "https://itunes.apple.com/lookup?country=gb&id=12345&lang=en_gb",
+    ])("preserves existing API requests for %s", async input => {
+        const engine = new RecipeEngine();
+        engine.setInput(input);
+        const request = songRecipe.url_steps.findIndex(step => step.command === "api_request");
+        await engine.executeSteps(songRecipe.url_steps.slice(0, request));
+        expect(engine.get("APIURL")).toBe(input);
+    });
 
     test.each([
         "https://music.apple.com/es/album/marta-sebas-guille-y-los-demas/699849756?i=699851704&uo=4",

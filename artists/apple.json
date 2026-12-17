@@ -95,7 +95,7 @@
       "url": "https://music.apple.com/$STOREFRONT/artist/id$ID",
       "config": {
         "js": true,
-        "timeout": 0
+        "timeout": 50
       }
     },
     {
@@ -127,19 +127,37 @@
     },
     {
       "command": "store_attribute",
-      "locator": ".artist-top-tracks .track-lockup:nth-child($i) [data-testid=\"track-lockup-title\"] a[href*=\"?i=\"]",
+      "locator": ".artist-top-tracks .track-lockup:nth-child($i) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
       "attribute_name": "href",
       "output": {
         "name": "SONG_LINK$i"
       },
       "config": {
-        "loop": { "index": "i", "from": 1, "to": "5", "step": 1 }
+        "loop": { "index": "i", "from": 1, "to": "3", "step": 1 }
       }
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".artist-top-tracks .track-lockup:nth-child(4) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"], li:has(.artist-top-tracks.has-header) + li .artist-top-tracks .track-lockup:nth-child(1) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "SONG_LINK4"
+      },
+      "description": "Apple shows either five rows in one column or three per column."
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".artist-top-tracks .track-lockup:nth-child(5) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"], li:has(.artist-top-tracks.has-header) + li .artist-top-tracks .track-lockup:nth-child(2) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "SONG_LINK5"
+      },
+      "description": "Apple shows either five rows in one column or three per column."
     },
     {
       "command": "regex",
       "input": "$SONG_LINK$i",
-      "expression": "[?&]i=([0-9]+)",
+      "expression": "^[^?#]*\\?(?:[^&#]*&)*?i=([0-9]+)(?=&|#|$)",
       "output": {
         "name": "SONG_ID$i"
       },

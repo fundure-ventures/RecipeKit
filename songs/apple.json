@@ -124,9 +124,17 @@
   ],
   "url_steps": [
     {
+      "command": "store",
+      "input": "$INPUT|0",
+      "output": {
+        "name": "SONG_INPUT"
+      },
+      "description": "Use an empty catalog lookup (ID 0) when an album link has no song ID."
+    },
+    {
       "command": "regex",
-      "input": "$INPUT",
-      "expression": "(?:^.*[?&]i=|[?&]id=|/song/(?:[^/?]+/)?)([0-9]+)(?=/?(?:[?&#]|$))",
+      "input": "$SONG_INPUT",
+      "expression": "(?:^[^?#]*\\?(?:[^&#]*&)*?i=|^[^?#]*/song/(?:[^/?#]+/)?|\\|(?=0$))([0-9]+)(?=/?(?:[?&#|]|$))",
       "output": {
         "name": "ID"
       }
@@ -148,11 +156,27 @@
       "description": "Preserve the Apple storefront and use US for legacy links without a country."
     },
     {
+      "command": "store",
+      "input": "$INPUT|https://itunes.apple.com/lookup?id=$ID&country=$STOREFRONT",
+      "output": {
+        "name": "REQUEST_OPTIONS"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$REQUEST_OPTIONS",
+      "expression": "(?:^|\\|)(https://itunes\\.apple\\.com/(?:search|lookup)\\?[^|#]+)",
+      "output": {
+        "name": "APIURL"
+      },
+      "description": "Keep existing iTunes searches and lookup parameters. Resolve Apple Music links by song ID."
+    },
+    {
       "command": "api_request",
       "output": {
         "name": "JSON"
       },
-      "url": "https://itunes.apple.com/lookup?id=$ID&country=$STOREFRONT",
+      "url": "$APIURL",
       "config": {
         "method": "GET"
       }
@@ -198,14 +222,14 @@
     {
       "command": "regex",
       "input": "$COVER",
-      "expression": "[\\S]*\\/",
+      "expression": "^https://[^\\s]+(?=/[^/]+$)",
       "output": {
         "name": "COVER"
       }
     },
     {
       "command": "store",
-      "input": "$COVER300x300bb.jpg",
+      "input": "$COVER/300x300bb.jpg",
       "output": {
         "name": "COVER",
         "type": "string",

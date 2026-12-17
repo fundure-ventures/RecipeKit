@@ -180,14 +180,14 @@
     {
       "command": "regex",
       "input": "$COVER",
-      "expression": "[\\S]*\\/",
+      "expression": "^https://[^\\s]+(?=/[^/]+$)",
       "output": {
         "name": "COVER"
       }
     },
     {
       "command": "store",
-      "input": "$COVER300x300bb.jpg",
+      "input": "$COVER/300x300bb.jpg",
       "output": {
         "name": "COVER",
         "type": "string",
