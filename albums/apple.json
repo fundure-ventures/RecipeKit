@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "apple_albums",
   "list_type": "albums",
-  "engine_version": 17,
+  "engine_version": 26,
   "title": "Apple Albums",
   "description": "Load albums from Apple",
   "urls": [
@@ -100,17 +100,32 @@
     {
       "command": "regex",
       "input": "$INPUT",
-      "expression": "(?<=id)[0-9]+|(?<=term\\=)[0-9]+|[0-9]{4,}$|[0-9]{4,}(?=\\?)",
+      "expression": "(?:/|id|[?&](?:id|term)=)([0-9]+)(?=/?(?:[?#&]|$))",
       "output": {
         "name": "ID"
       },
-      "description": "Extract the app id from the URL."
+      "description": "Extract the album ID from the URL."
     },
     {
       "command": "store",
-      "input": "https://itunes.apple.com/lookup?id=$ID",
-      "output":
-      {
+      "input": "$INPUT|us",
+      "output": {
+        "name": "STOREFRONT_INPUT"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$STOREFRONT_INPUT",
+      "expression": "(?:^(?:https?://)?(?:music|itunes)\\.apple\\.com/(?![Ee][Nn]/)(?=[A-Za-z]{2}/)|[?&]country=(?=[A-Za-z]{2}(?:&|\\||$))|\\|(?=[A-Za-z]{2}$))([A-Za-z]{2})",
+      "output": {
+        "name": "STOREFRONT"
+      },
+      "description": "Preserve the Apple storefront and use US for legacy links without a country."
+    },
+    {
+      "command": "store",
+      "input": "https://itunes.apple.com/lookup?id=$ID&entity=song&country=$STOREFRONT",
+      "output": {
         "name": "APIURL"
       }
     },
@@ -165,14 +180,14 @@
     {
       "command": "regex",
       "input": "$COVER",
-      "expression": "[\\S]*\\/",
+      "expression": "^https://[^\\s]+(?=/[^/]+$)",
       "output": {
         "name": "COVER"
       }
     },
     {
       "command": "store",
-      "input": "$COVER300x300bb.jpg",
+      "input": "$COVER/300x300bb.jpg",
       "output": {
         "name": "COVER",
         "type": "string",
@@ -218,6 +233,64 @@
         "show": true
       },
       "description": "Applies a regular expression to get just the year of the date"
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackCount",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_COUNT",
+        "type": "int",
+        "show": true
+      }
+    },
+    {
+      "command": "json_count",
+      "locator": "results",
+      "input": "$JSON",
+      "output": {
+        "name": "NUMBER_OF_RESULTS"
+      },
+      "description": "Use the returned song count for the loop because the catalog album count can include unavailable tracks."
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].trackName",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_TITLE$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].trackTimeMillis",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_DURATION_MS$i",
+        "type": "int",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].previewUrl",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_PREVIEW_URL$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
+      }
     }
   ]
 }

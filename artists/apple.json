@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "apple_artists",
   "list_type": "artists",
-  "engine_version": 17,
+  "engine_version": 26,
   "title": "Apple Artists",
   "description": "Load artists from Apple Music",
   "urls": [
@@ -68,18 +68,116 @@
     {
       "command": "regex",
       "input": "$INPUT",
-      "expression": "/([0-9]+)(?:\\?|$)|id([0-9]+)(?=\\?|/|$)|term=([0-9]+)(?=&|$)",
+      "expression": "(?:/|id|[?&](?:id|term)=)([0-9]+)(?=/?(?:[?#&]|$))",
       "output": {
         "name": "ID"
       },
-      "description": "Extract the app id from the URL."
+      "description": "Extract the artist ID."
     },
     {
       "command": "store",
-      "input": "https://itunes.apple.com/lookup?id=$ID",
-      "output":
-      {
-        "name": "APIURL"
+      "input": "$INPUT|us",
+      "output": {
+        "name": "STOREFRONT_INPUT"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$STOREFRONT_INPUT",
+      "expression": "(?:^(?:https?://)?(?:music|itunes)\\.apple\\.com/(?![Ee][Nn]/)(?=[A-Za-z]{2}/)|[?&]country=(?=[A-Za-z]{2}(?:&|\\||$))|\\|(?=[A-Za-z]{2}$))([A-Za-z]{2})",
+      "output": {
+        "name": "STOREFRONT"
+      },
+      "description": "Preserve the Apple storefront and use US for legacy links without a country."
+    },
+    {
+      "command": "load",
+      "url": "https://music.apple.com/$STOREFRONT/artist/id$ID",
+      "config": {
+        "js": true,
+        "timeout": 50
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "[data-testid=\"artist-expression-header\"] source[type=\"image/jpeg\"]",
+      "attribute_name": "srcset",
+      "output": {
+        "name": "ARTWORK"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$ARTWORK",
+      "expression": "^https://[^\\s,]+",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-testid=\"canvas-modal-text\"]",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".artist-top-tracks .track-lockup:nth-child($i) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "SONG_LINK$i"
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "3", "step": 1 }
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".artist-top-tracks .track-lockup:nth-child(4) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"], li:has(.artist-top-tracks.has-header) + li .artist-top-tracks .track-lockup:nth-child(1) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "SONG_LINK4"
+      },
+      "description": "Apple shows either five rows in one column or three per column."
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".artist-top-tracks .track-lockup:nth-child(5) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"], li:has(.artist-top-tracks.has-header) + li .artist-top-tracks .track-lockup:nth-child(2) [data-testid=\"track-lockup-title\"] a[href*=\"i=\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "SONG_LINK5"
+      },
+      "description": "Apple shows either five rows in one column or three per column."
+    },
+    {
+      "command": "regex",
+      "input": "$SONG_LINK$i",
+      "expression": "^[^?#]*\\?(?:[^&#]*&)*?i=([0-9]+)(?=&|#|$)",
+      "output": {
+        "name": "SONG_ID$i"
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "5", "step": 1 }
+      }
+    },
+    {
+      "command": "store",
+      "input": "$ID,$SONG_ID1,$SONG_ID2,$SONG_ID3,$SONG_ID4,$SONG_ID5",
+      "output": {
+        "name": "ALL_IDS"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$ALL_IDS",
+      "expression": "^[0-9]+(?:,[0-9]+)*",
+      "output": {
+        "name": "IDS"
       }
     },
     {
@@ -87,7 +185,7 @@
       "output": {
         "name": "JSON"
       },
-      "url": "$APIURL",
+      "url": "https://itunes.apple.com/lookup?id=$IDS&country=$STOREFRONT",
       "config": {
         "method": "GET"
       }
@@ -104,10 +202,22 @@
     },
     {
       "command": "json_store_text",
+      "locator": "results.[0].artistName",
+      "input": "$JSON",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
       "locator": "results.[0].artistLinkUrl",
       "input": "$JSON",
       "output": {
-        "name": "URL"
+        "name": "URL",
+        "type": "string",
+        "show": true
       }
     },
     {
@@ -121,54 +231,52 @@
       }
     },
     {
-      "command": "url_encode",
-      "input": "$AUTHOR",
+      "command": "json_count",
+      "locator": "results",
+      "input": "$JSON",
       "output": {
-        "name": "AUX_AUTHOR"
-      }
-    },
-    {
-      "command": "store",
-      "input": "https://itunes.apple.com/search?media=music&entity=album&limit=1&explicit=YES&term=$AUX_AUTHOR",
-      "output": {
-        "name": "AURL"
-      }
-    },
-    {
-      "command": "api_request",
-      "output": {
-        "name": "JSON"
+        "name": "NUMBER_OF_RESULTS"
       },
-      "url": "$AURL",
+      "description": "Skip the artist at index zero and read only songs returned by the batched lookup."
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].trackName",
+      "input": "$JSON",
+      "output": {
+        "name": "TRACK_TITLE$i",
+        "type": "string",
+        "show": true
+      },
       "config": {
-        "method": "GET"
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
       }
     },
     {
       "command": "json_store_text",
-      "locator": "results.[0].artworkUrl100",
+      "locator": "results.[$i].trackTimeMillis",
       "input": "$JSON",
       "output": {
-        "name": "COVER"
+        "name": "TRACK_DURATION_MS$i",
+        "type": "int",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
       }
     },
     {
-      "command": "regex",
-      "input": "$COVER",
-      "expression": "[\\S]*\\/",
+      "command": "json_store_text",
+      "locator": "results.[$i].previewUrl",
+      "input": "$JSON",
       "output": {
-        "name": "COVER"
-      }
-    },
-    {
-      "command": "store",
-      "input": "$COVER300x300bb.jpg",
-      "output": {
-        "name": "COVER",
+        "name": "TRACK_PREVIEW_URL$i",
         "type": "string",
         "show": true
       },
-      "description": "Add high res param to the cover"
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_RESULTS - 1", "step": 1 }
+      }
     }
   ]
 }
