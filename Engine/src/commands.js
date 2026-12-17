@@ -240,9 +240,12 @@ export class StepExecutor {
         return '';
       }
 
-      const textValue = await element.evaluate(el => el.textContent.trim());
+      // Preserve word boundaries between adjacent paragraphs, as SwiftSoup's text() does.
+      if (step.config?.parameters?.format === 'innerText') {
+        return element.evaluate(el => (el.innerText ?? el.textContent).replace(/\s+/g, ' ').trim());
+      }
 
-      return textValue;
+      return element.evaluate(el => el.textContent.trim());
     }
 
     async executeStoreArrayStep(step) {

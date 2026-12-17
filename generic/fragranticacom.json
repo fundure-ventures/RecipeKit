@@ -2,9 +2,11 @@
   "recipe_shortcut": "fragranticacom",
   "list_type": "generic",
   "engine_version": 26,
-  "title": "Perfumes and Colognes Magazine, Perfume Reviews and Online Community—Fragrantica.com",
-  "description": "Retrieve generic from fragrantica.com",
+  "title": "Fragrantica",
+  "description": "Save perfume details from a shared Fragrantica page",
   "urls": [
+    "https://www.fragrantica.com/perfume/",
+    "https://fragrantica.com/perfume/",
     "https://fragrantica.*",
     "https://www.fragrantica.*"
   ],
@@ -19,70 +21,235 @@
       "url": "$INPUT",
       "config": {
         "js": true,
-        "timeout": 10000
+        "timeout": 0
       },
-      "description": "Load perfume detail page"
+      "description": "Read only the page shared by the user"
     },
     {
-      "command": "store_url",
-      "output": {
-        "name": "URL"
-      },
-      "description": "Save URL"
+      "command": "store_attribute",
+      "locator": "link[rel='canonical'][href^='https://www.fragrantica.com/perfume/'], link[rel='canonical'][href^='https://fragrantica.com/perfume/']",
+      "attribute_name": "href",
+      "output": {"name": "CANONICAL", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$CANONICAL||$INPUT",
+      "output": {"name": "URL_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$URL_OPTIONS",
+      "expression": "^(.+?)\\|\\||^\\|\\|(.+)|$",
+      "output": {"name": "URL", "type": "string", "show": true},
+      "description": "Keep edition links stable when the shared URL includes tracking parameters"
+    },
+    {
+      "command": "store_text",
+      "locator": "#perfume-description-content > p:first-child > b:first-child",
+      "output": {"name": "PERFUME_NAME", "type": "string", "show": false}
     },
     {
       "command": "store_attribute",
       "locator": "meta[property='og:title']",
       "attribute_name": "content",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract title from og:title"
+      "output": {"name": "OG_TITLE", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$PERFUME_NAME||$OG_TITLE",
+      "output": {"name": "TITLE_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE_OPTIONS",
+      "expression": "^(.+?)\\|\\||^\\|\\|(.+)|$",
+      "output": {"name": "TITLE", "type": "string", "show": true},
+      "description": "Use the edition name without the brand or audience, keeping Open Graph for other links"
+    },
+    {
+      "command": "store_text",
+      "locator": "[itemprop='brand'] [itemprop='name']",
+      "output": {"name": "BRAND", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://']:not([content*='/perfume-social-cards/']):not([content*='/perfume/social.'])",
+      "attribute_name": "content",
+      "output": {"name": "ORIGINAL_IMAGE", "type": "string", "show": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "img[itemprop='image'][src^='https://']",
+      "attribute_name": "src",
+      "output": {"name": "BOTTLE_IMAGE", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$ORIGINAL_IMAGE||$BOTTLE_IMAGE",
+      "output": {"name": "COVER_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$COVER_OPTIONS",
+      "expression": "^(.+?)\\|\\||^\\|\\|(.+)|$",
+      "output": {"name": "COVER", "type": "string", "show": true},
+      "description": "Prefer the full-size bottle over social cards and the smaller product image"
+    },
+    {
+      "command": "store_text",
+      "locator": "[itemprop='aggregateRating'] [itemprop='ratingValue']",
+      "output": {"name": "RATING", "type": "float", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": "#perfume-description-content > p:first-child",
+      "output": {"name": "SUMMARY_TEXT", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$SUMMARY_TEXT",
+      "expression": "\\bwas launched in (\\d{4})\\b|$",
+      "output": {"name": "DATE", "type": "date", "show": true},
+      "description": "Use the edition launch year, never a year mentioned in editorial copy"
+    },
+    {
+      "command": "regex",
+      "input": "$SUMMARY_TEXT",
+      "expression": "\\bis an? ([^.;]+?) fragrance for\\b|$",
+      "output": {"name": "CATEGORY", "type": "string", "show": true},
+      "description": "Read the olfactory family from the introductory sentence"
+    },
+    {
+      "command": "store_text",
+      "locator": "#perfume-description-content",
+      "config": { "parameters": { "format": "innerText" } },
+      "output": {"name": "FULL_DESCRIPTION", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$FULL_DESCRIPTION",
+      "expression": "\\b(?:is available|comes) (?:as|in) (?:[^.;]{1,60}\\b[mM][lL] (?:of )?)?(?:an? )?((?:[Ee]au|[Pp]arfum|[Ee]xtrait|ED[PTC])\\b[^.;]{0,40})|$",
+      "output": {"name": "PRESENTATION", "type": "string", "show": false},
+      "description": "Limit the fallback to the product presentation, excluding comparisons with other perfumes"
+    },
+    {
+      "command": "store",
+      "input": "$PERFUME_NAME $PRESENTATION",
+      "output": {"name": "CONCENTRATION_TEXT", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$CONCENTRATION_TEXT",
+      "expression": "\\b([Ee]xtrait [Dd]e [Pp]arfum|[Ee]au [Dd]e (?:[Pp]arfum|[Tt]oilette|[Cc]ologne)|[Ee]au [Ff]ra[iî]che|[Pp]arfum|[Ee]xtrait|EDP|EDT|EDC)\\b|$",
+      "output": {"name": "CONCENTRATION", "type": "string", "show": true},
+      "description": "Prefer the edition name and leave the concentration empty when unspecified"
     },
     {
       "command": "store_attribute",
       "locator": "meta[property='og:description']",
       "attribute_name": "content",
-      "output": {
-        "name": "DESCRIPTION",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract description from og:description"
+      "output": {"name": "OG_DESCRIPTION", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$FULL_DESCRIPTION||$OG_DESCRIPTION",
+      "output": {"name": "DESCRIPTION_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$DESCRIPTION_OPTIONS",
+      "expression": "^(.+?)\\|\\||^\\|\\|(.+)|$",
+      "output": {"name": "DESCRIPTION", "type": "string", "show": true},
+      "description": "Read the full description when available instead of the truncated share text"
     },
     {
       "command": "store_attribute",
       "locator": "link[rel='icon']",
       "attribute_name": "href",
-      "output": {
-        "name": "FAVICON_RAW",
-        "type": "string",
-        "show": false
-      },
-      "description": "Extract favicon href"
+      "output": {"name": "ICON_PATH", "type": "string", "show": false}
     },
     {
       "command": "store",
-      "input": "https://www.fragrantica.com$FAVICON_RAW",
-      "output": {
-        "name": "FAVICON",
-        "type": "string",
-        "show": true
-      },
-      "description": "Make favicon URL absolute"
+      "input": "$ICON_PATH||https://www.fragrantica.com$ICON_PATH",
+      "output": {"name": "ICON_OPTIONS", "type": "string", "show": false}
     },
     {
-      "command": "store_attribute",
-      "locator": "meta[property='og:image']",
-      "attribute_name": "content",
-      "output": {
-        "name": "COVER",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract cover image from og:image"
+      "command": "regex",
+      "input": "$ICON_OPTIONS",
+      "expression": "^(https?://[^|]+)\\|\\||^/[^|]*\\|\\|(.+)|$",
+      "output": {"name": "FAVICON", "type": "string", "show": true}
+    },
+    {
+      "command": "store_count",
+      "locator": ".grid > a[href*='/noses/'][href$='.html'] > span",
+      "output": {"name": "AUTHOR_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": ".grid > a[href*='/noses/'][href$='.html']:nth-child($i) > span",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$AUTHOR_COUNT", "step": 1} },
+      "output": {"name": "AUTHOR", "type": "string", "show": true},
+      "description": "Collect the credited perfumers in page order"
+    },
+    {
+      "command": "store_count",
+      "locator": "[itemprop='brand'] + div h6 + div > div span",
+      "output": {"name": "TAGS_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": "[itemprop='brand'] + div h6 + div > div:nth-child($i) span",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$TAGS_COUNT", "step": 1} },
+      "output": {"name": "TAGS", "type": "string", "show": true},
+      "description": "Keep main accords in descending order of prominence"
+    },
+    {
+      "command": "store_count",
+      "locator": "#pyramid div:nth-child(1) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "output": {"name": "TOP_NOTES_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": "#pyramid div:nth-child(1) > div:has(h4) + * > .pyramid-level-container > a:nth-child($i) > .pyramid-note-label",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$TOP_NOTES_COUNT", "step": 1} },
+      "output": {"name": "TOP_NOTES", "type": "string", "show": true},
+      "description": "Collect top notes in page order"
+    },
+    {
+      "command": "store_count",
+      "locator": "#pyramid div:nth-child(2) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "output": {"name": "HEART_NOTES_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": "#pyramid div:nth-child(2) > div:has(h4) + * > .pyramid-level-container > a:nth-child($i) > .pyramid-note-label",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$HEART_NOTES_COUNT", "step": 1} },
+      "output": {"name": "HEART_NOTES", "type": "string", "show": true},
+      "description": "Collect heart notes in page order"
+    },
+    {
+      "command": "store_count",
+      "locator": "#pyramid div:nth-child(3) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "output": {"name": "BASE_NOTES_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": "#pyramid div:nth-child(3) > div:has(h4) + * > .pyramid-level-container > a:nth-child($i) > .pyramid-note-label",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$BASE_NOTES_COUNT", "step": 1} },
+      "output": {"name": "BASE_NOTES", "type": "string", "show": true},
+      "description": "Collect base notes in page order"
+    },
+    {
+      "command": "store_count",
+      "locator": "#pyramid :not(:has(h4)) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "output": {"name": "FRAGRANCE_NOTES_COUNT", "type": "int", "show": false}
+    },
+    {
+      "command": "store_array",
+      "locator": "#pyramid :not(:has(h4)) + * > .pyramid-level-container > a:nth-child($i) > .pyramid-note-label",
+      "config": { "loop": {"index": "i", "from": 1, "to": "$FRAGRANCE_NOTES_COUNT", "step": 1} },
+      "output": {"name": "FRAGRANCE_NOTES", "type": "string", "show": true},
+      "description": "Keep unclassified notes separate when there is no pyramid"
     }
   ]
 }
