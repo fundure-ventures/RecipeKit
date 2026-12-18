@@ -5,6 +5,6 @@
   ],
   "scripts": {
     "test:engine": "bun test Engine/tests/",
-    "test:recipes": "bun test albums/albums.test.js albums/spotify.test.js anime/anime.test.js artists/artists.test.js artists/spotify.test.js beers/beers.test.js boardgames/boardgames.test.js books/books.test.js generic/allaboutbirdsorg.test.js generic/amazoncom.test.js generic/footballkitarchivecom.test.js generic/fragranticacom.test.js generic/funkocom.test.js generic/generic.test.js generic/githubcom.test.js generic/instagram.test.js generic/twitter.test.js generic/youtube.test.js manga/manga.test.js movies/movies.test.js podcasts/podcasts.test.js recipes/recipes.test.js software/software.test.js songs/songs.test.js songs/spotify.test.js tv_shows/tv_shows.test.js videogames/videogames.test.js wines/wines.test.js"
+    "test:recipes": "bun test albums/albums.test.js albums/spotify.test.js anime/anime.test.js artists/artists.test.js artists/spotify.test.js beers/beers.test.js boardgames/boardgames.test.js books/books.test.js generic/allaboutbirdsorg.test.js generic/amazoncom.test.js generic/footballkitarchivecom.test.js generic/fragranticacom.test.js generic/funkocom.test.js generic/generic.test.js generic/githubcom.test.js generic/twitter.test.js generic/youtube.test.js manga/manga.test.js movies/movies.test.js podcasts/podcasts.test.js recipes/recipes.test.js social/instagram.test.js software/software.test.js songs/songs.test.js songs/spotify.test.js tv_shows/tv_shows.test.js videogames/videogames.test.js wines/wines.test.js"
   }
 }

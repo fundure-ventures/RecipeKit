@@ -215,7 +215,7 @@ Extracts an attribute value from a DOM element.
 }
 ```
 
-For captions, set `config.parameters.format` to `"multiline"` on the `store_attribute` step and each subsequent `regex` step that needs to keep line breaks in its output. The CLI then trims only leading and trailing whitespace, so a later step can select the opening line as the title. See [Instagram](generic/instagram.json).
+For captions, set `config.parameters.format` to `"multiline"` on the `store_attribute` step and each subsequent `regex` step that needs to keep line breaks in its output. The CLI then trims only leading and trailing whitespace, so a later step can select the opening line as the title. See [Instagram](social/instagram.json).
 
 **Common attributes:** `href`, `src`, `content`, `data-*`, `style`
 
@@ -476,6 +476,7 @@ Recipes must specify a `list_type` that matches one of these categories:
 | `restaurants` | restaurants/ | Restaurants | TripAdvisor |
 | `recipes` | recipes/ | Cooking recipes | Cookpad |
 | `food` | food/ | Food products | Open Food Facts |
+| `social` | social/ | Social media posts and profiles | Instagram |
 | `generic` | generic/ | Any other content | Amazon, Twitter |
 
 ---
