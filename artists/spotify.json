@@ -1,0 +1,91 @@
+{
+  "recipe_shortcut": "spotify_artists",
+  "list_type": "artists",
+  "engine_version": 25,
+  "title": "Spotify Artists",
+  "description": "Save artists from public Spotify links",
+  "urls": [
+    "https://open.spotify.com/artist/",
+    "https://open.spotify.com/intl-ar/artist/",
+    "https://open.spotify.com/intl-de/artist/",
+    "https://open.spotify.com/intl-en/artist/",
+    "https://open.spotify.com/intl-es/artist/",
+    "https://open.spotify.com/intl-fr/artist/",
+    "https://open.spotify.com/intl-id/artist/",
+    "https://open.spotify.com/intl-it/artist/",
+    "https://open.spotify.com/intl-ja/artist/",
+    "https://open.spotify.com/intl-ko/artist/",
+    "https://open.spotify.com/intl-nl/artist/",
+    "https://open.spotify.com/intl-pl/artist/",
+    "https://open.spotify.com/intl-pt/artist/",
+    "https://open.spotify.com/intl-th/artist/",
+    "https://open.spotify.com/intl-tr/artist/",
+    "https://open.spotify.com/intl-vi/artist/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^https://open\\.spotify\\.com/(?:intl-[a-zA-Z-]+/)?(artist/[A-Za-z0-9]{22})/?(?:[?#].*)?$|$",
+      "output": {"name": "RESOURCE"}
+    },
+    {
+      "command": "store",
+      "input": "https://open.spotify.com/$RESOURCE",
+      "output": {"name": "PAGE"}
+    },
+    {
+      "command": "regex",
+      "input": "$PAGE",
+      "expression": "^https://open\\.spotify\\.com/\\w+/[A-Za-z0-9]{22}$|$",
+      "output": {"name": "URL", "type": "string", "show": true}
+    },
+    {
+      "command": "load",
+      "url": "$URL",
+      "config": {"js": false},
+      "description": "Load the public page without the locale, share token or playback position."
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://i.scdn.co/image/']",
+      "attribute_name": "content",
+      "output": {"name": "COVER", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-testid='expandable-description']",
+      "output": {"name": "BIO"}
+    },
+    {
+      "command": "regex",
+      "input": "$BIO",
+      "expression": "^([\\s\\S]+?…)\\s*see more$|^([\\s\\S]+)$",
+      "output": {"name": "DESCRIPTION", "type": "string", "show": true}
+    },
+    {
+      "command": "store_count",
+      "locator": "[data-testid='track-row']",
+      "output": {"name": "ROWS"}
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-testid='track-row']:nth-child($i) [data-encore-id='listRowTitle']",
+      "output": {"name": "TRACK_TITLE$i", "type": "string", "show": true},
+      "config": {
+        "loop": {"index": "i", "from": 1, "to": "$ROWS", "step": 1}
+      }
+    }
+  ]
+}

@@ -445,6 +445,18 @@ Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_
 
 For Apple Music album links with an `i` parameter, select the song recipe to retrieve the individual track. Both recipes accept album paths because the host matches URL prefixes. Legacy links without a storefront use the US catalog.
 
+### Spotify shared links
+
+The [album](albums/spotify.json), [artist](artists/spotify.json) and [song](songs/spotify.json) recipes use engine 25 commands. Keep all three in the catalog. Clients match URL prefixes, so each recipe lists its own `open.spotify.com` path and localized `intl-*` variants. A domain alone cannot distinguish an album from a track, artist, playlist or podcast.
+
+Each recipe loads one public page using the case-sensitive Spotify ID. The canonical `URL` omits the locale, query and fragment. Search stays with the existing autocomplete provider.
+
+- Albums use the page heading, credited artists and release year. `TRACK_COUNT` counts the song references in the page metadata. The visible track rows can be a subset.
+- Artists use the portrait and available biography. Popular tracks follow the order on the page.
+- Songs use the artist credits, album and release year. The full duration is converted from seconds to milliseconds.
+
+The recipes reuse the one-based music fields above and omit audio previews. Run the offline examples with `bun test albums/spotify.test.js artists/spotify.test.js songs/spotify.test.js`.
+
 ### Fragrantica shared links
 
 The [Fragrantica recipe](generic/fragranticacom.json) stays in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
@@ -468,9 +480,9 @@ Recipes must specify a `list_type` that matches one of these categories:
 | `manga` | manga/ | Manga series | AniSearch |
 | `videogames` | videogames/ | Video games | IMDb, Steam (links) |
 | `boardgames` | boardgames/ | Board games | BoardGameGeek |
-| `albums` | albums/ | Music albums | Apple Music |
-| `songs` | songs/ | Individual songs | Apple Music |
-| `artists` | artists/ | Music artists | Apple Music |
+| `albums` | albums/ | Music albums | Apple Music, Spotify |
+| `songs` | songs/ | Individual songs | Apple Music, Spotify |
+| `artists` | artists/ | Music artists | Apple Music, Spotify |
 | `podcasts` | podcasts/ | Podcasts | Apple Podcasts |
 | `software` | software/ | Apps/software | App Store, Play Store |
 | `wines` | wines/ | Wines | Vivino |
