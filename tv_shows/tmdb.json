@@ -208,6 +208,17 @@
     },
     {
       "command": "store_attribute",
+      "locator": "div.ott_offer a[href*='/watch']",
+      "attribute_name": "href",
+      "output": {
+        "name": "TMDB_WATCH_PATH",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the title's availability path for regional streaming links on Apple TV"
+    },
+    {
+      "command": "store_attribute",
       "locator": "div.user_score_chart",
       "attribute_name": "data-percent",
       "output": {

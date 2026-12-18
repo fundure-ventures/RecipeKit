@@ -33,6 +33,7 @@ describe(RECIPE, () => {
     // expect(result.GENRE).toBe("");
     expect(result.DURATION).toBeDefined();
     expect(result.TAGS).toMatch(/\S/);
+    expect(result.TMDB_WATCH_PATH).toMatch(/^\/movie\/\d+[^/?]*\/watch(?:\?|$)/);
     expect(result.TAGS).not.toMatch(/^(?:Ahora en|Now Streaming)/);
     expect(result.RATING).toBeDefined();
     expect(result.AUTHOR).toBeDefined();

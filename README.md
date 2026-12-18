@@ -436,6 +436,7 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 | `TAGS` | string | attribute_label | Categories/genres |
 | `PRICE` | float | slide_badge | Price |
 | `URL` | string | link | Canonical URL |
+| `TMDB_WATCH_PATH` | string | button | Relative TMDB title availability path. Resolve regional offers at display time. |
 | `URL_SALE` | string | button | Purchase link |
 | `FAVICON` | string | favicon | Site favicon |
 

@@ -31,6 +31,7 @@
     "COVER":            { "type": "string",  "role": "cover" },
     "URL":              { "type": "string",  "role": "link" },
     "URL_SALE":         { "type": "string",  "role": "button" },
+    "TMDB_WATCH_PATH":  { "type": "string",  "role": "button" },
     "DESCRIPTION":      { "type": "string",  "role": "expandable_text" },
     "RATING":           { "type": "float",   "role": "slide_badge" },
     "DATE":             { "type": "date",    "role": "slide_badge" },
