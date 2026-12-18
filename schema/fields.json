@@ -34,6 +34,8 @@
     "DESCRIPTION":      { "type": "string",  "role": "expandable_text" },
     "RATING":           { "type": "float",   "role": "slide_badge" },
     "DATE":             { "type": "date",    "role": "slide_badge" },
+    "ORIGINAL_PRICE":   { "type": "string",  "role": "attribute_label" },
+    "DISCOUNT_PERCENT": { "type": "string",  "role": "attribute_label" },
     "PRICE":            { "type": "float",   "role": "slide_badge" },
     "AUTHOR":           { "type": "string",  "role": "attribute_label" },
     "TAGS":             { "type": "string",  "role": "attribute_label" },
