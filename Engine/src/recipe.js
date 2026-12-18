@@ -38,8 +38,10 @@ export class RecipeEngine {
     this.variables[key].push(cleanVariableValue(value));
   }
 
-  set(key, value) {
-    this.variables[key] = cleanVariableValue(value);
+  set(key, value, format) {
+    this.variables[key] = format === "multiline" && typeof value === "string"
+      ? value.trim()
+      : cleanVariableValue(value);
   }
 
   get(key, defaultValue = '') {

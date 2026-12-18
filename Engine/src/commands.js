@@ -136,7 +136,7 @@ export class StepExecutor {
             }
           } else {
             outputValue = await handler.call(this, step);
-            this.RecipeEngine.set(outputKey, outputValue);
+            this.RecipeEngine.set(outputKey, outputValue, step.config?.parameters?.format);
             Log.debug(`  → Stored: ${outputKey} = "${outputValue}"`);
           }
         }
@@ -152,7 +152,7 @@ export class StepExecutor {
         } else {
           outputValue = await handler.call(this, step);
           if (outputKey) {
-            this.RecipeEngine.set(outputKey, outputValue);
+            this.RecipeEngine.set(outputKey, outputValue, step.config?.parameters?.format);
             const displayValue = typeof outputValue === 'object' ? JSON.stringify(outputValue).substring(0, 200) : String(outputValue).substring(0, 200);
             Log.debug(`→ Stored: ${outputKey} = "${displayValue}"${outputValue && String(outputValue).length > 200 ? '...' : ''}`);
           } else {
