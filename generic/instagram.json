@@ -1,6 +1,6 @@
 {
-  "recipe_shortcut": "instagram_social",
-  "list_type": "social",
+  "recipe_shortcut": "instagram_generic",
+  "list_type": "generic",
   "engine_version": 25,
   "title": "Instagram",
   "description": "Preview public Instagram posts, reels and profiles from shared links",
