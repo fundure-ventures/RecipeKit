@@ -54,6 +54,10 @@
     "STYLE":            { "type": "string",  "role": "attribute_label" },
     "ALBUM":            { "type": "string",  "role": "attribute_label" },
 
+    "FOLLOWERS":        { "type": "string",  "role": "slide_badge" },
+    "FOLLOWING":        { "type": "string",  "role": "slide_badge" },
+    "POSTS":            { "type": "string",  "role": "slide_badge" },
+
     "TRACK_COUNT":      { "type": "integer", "role": "attribute_label" },
     "TRACK_TITLE":      { "type": "string",  "role": "tab_content" },
     "TRACK_DURATION_MS": { "type": "integer", "role": "tab_content" },
