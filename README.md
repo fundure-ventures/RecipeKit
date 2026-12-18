@@ -281,7 +281,11 @@ Two optional strings are available in `config.parameters`.
 - Optional `values` restricts a list to exact, case-insensitive matches. Separate names with commas and append aliases with `|`. For example, `"values": "Linux, Windows|windows pc|microsoft windows"` emits each matching display name once.
 - `format: "isoDate"` accepts a complete, valid Gregorian object with integer `year`, `month` and `day`. It returns `YYYY-MM-DD` or empty text.
 
-The [videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
+The [IMDb videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
+
+The [Steam recipe](videogames/steam.json) handles store links under `/app/<id>`. IMDb continues to provide search. Steam's Store Browse response supplies the localized summary, studio credits and library artwork. Prefer the high-resolution portrait, then the standard portrait and finally the store header. The recipe maps device languages to [Steam language codes](https://partner.steamgames.com/doc/store/localization/languages) with English as the fallback.
+
+A second, filtered store request supplies platforms, genres, modes and the Steam release date. Keep the date and genre source in English for consistent parsing. The recipe uses engine 25 commands so older clients can read the preview. It keeps up to three studios and genres and checks the first six feature IDs for single-player, multiplayer and co-op. Software and DLC keep their preview without game modes, genres, platforms or a game release date. Steam review percentages are omitted because Listy displays a score out of ten.
 
 ### Transform Commands
 
@@ -476,7 +480,7 @@ Recipes must specify a `list_type` that matches one of these categories:
 | `books` | books/ | Books | Goodreads |
 | `anime` | anime/ | Anime series | AniDB, AniSearch |
 | `manga` | manga/ | Manga series | AniSearch |
-| `videogames` | videogames/ | Video games | IMDB |
+| `videogames` | videogames/ | Video games | IMDb, Steam (links) |
 | `boardgames` | boardgames/ | Board games | BoardGameGeek |
 | `albums` | albums/ | Music albums | Apple Music, Spotify |
 | `songs` | songs/ | Individual songs | Apple Music, Spotify |
