@@ -104,6 +104,14 @@ describe("RecipeEngine — cleanVariableValue", () => {
     expect(engine.get("TITLE")).toBe("The Matrix Reloaded");
   });
 
+  test("preserves line breaks for multiline output without changing other steps", () => {
+    const text = "  First line\n\nSecond line  ";
+    engine.set("CAPTION", text, "multiline");
+    engine.set("DEFAULT", text);
+    expect(engine.get("CAPTION")).toBe("First line\n\nSecond line");
+    expect(engine.get("DEFAULT")).toBe("First lineSecond line");
+  });
+
   test("set() preserves non-string values", () => {
     engine.set("COUNT", 42);
     expect(engine.get("COUNT")).toBe(42);

@@ -215,6 +215,8 @@ Extracts an attribute value from a DOM element.
 }
 ```
 
+For captions, set `config.parameters.format` to `"multiline"` on the `store_attribute` step and each subsequent `regex` step that needs to keep line breaks in its output. The CLI then trims only leading and trailing whitespace, so a later step can select the opening line as the title. See [Instagram](generic/instagram.json).
+
 **Common attributes:** `href`, `src`, `content`, `data-*`, `style`
 
 #### `store_array` - Collect Multiple Values into Array

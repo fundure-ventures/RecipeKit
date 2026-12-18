@@ -1,0 +1,102 @@
+{
+  "recipe_shortcut": "instagram_generic",
+  "list_type": "generic",
+  "engine_version": 25,
+  "title": "Instagram",
+  "description": "Preview public Instagram posts, reels and profiles from shared links",
+  "urls": [
+    "https://www.instagram.com/",
+    "https://instagram.com/",
+    "https://m.instagram.com/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Listy/1.0 (+https://listy.is/)"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": { "js": false, "timeout": 0 }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": { "name": "URL", "type": "string", "show": true },
+      "description": "Keep the original post, including the selected carousel slide"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://']",
+      "attribute_name": "content",
+      "output": { "name": "COVER", "type": "string", "show": true }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "config": { "parameters": { "format": "multiline" } },
+      "output": { "name": "OG_TITLE", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$OG_TITLE",
+      "expression": "^[^\\r\\n]{1,150}? Instagram\\s*:\\s*[\"“«]\\s*([\\s\\S]*?\\S)\\s*[\"”»]\\s*$|$",
+      "config": { "parameters": { "format": "multiline" } },
+      "output": { "name": "CAPTION", "type": "string" },
+      "description": "Extract only the quoted caption. Instagram puts counts and dates in og:description"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[name='twitter:title'][content*='(@'], meta[property='twitter:title'][content*='(@']",
+      "attribute_name": "content",
+      "output": { "name": "CREATOR", "type": "string" }
+    },
+    {
+      "command": "store",
+      "input": "$CREATOR||$OG_TITLE",
+      "output": { "name": "BYLINE", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$BYLINE",
+      "expression": "^(?!\\|\\|)([^\\r\\n]{0,100}?\\(@[A-Za-z0-9._]{1,30}\\))|^\\|\\|([^\\r\\n]{1,80}?) (?:on|en) Instagram:|$",
+      "output": { "name": "AUTHOR", "type": "string", "show": true },
+      "description": "Prefer the display name and handle from the social card, with the post byline as fallback"
+    },
+    {
+      "command": "regex",
+      "input": "$OG_TITLE",
+      "expression": "^([^\\r\\n]{0,100}?\\(@[A-Za-z0-9._]{1,30}\\))\\s*[•·]|^([^\\r\\n]{1,80}?) (?:on|en) Instagram(?:[: ]|$)|$",
+      "output": { "name": "ACCOUNT", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$CAPTION",
+      "expression": "^([^\\r\\n]{1,96}?(?=$|[\\r\\n]|(?<=[.!?…])\\s)|\\S[^\\r\\n]{0,95}(?=\\s)|[\\s\\S]{1,96})|$",
+      "output": { "name": "HEADLINE", "type": "string" },
+      "description": "Prefer the opening line or sentence. Bound long captions at a word boundary when possible"
+    },
+    {
+      "command": "store",
+      "input": "$HEADLINE||$ACCOUNT||$AUTHOR",
+      "output": { "name": "TITLE_OPTIONS", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE_OPTIONS",
+      "expression": "^(?:\\|\\|){0,2}((?!\\|\\|).+?)(?=\\|\\||$)|$",
+      "output": { "name": "TITLE", "type": "string", "show": true },
+      "description": "Fall back to the account on profiles and captionless posts"
+    },
+    {
+      "command": "regex",
+      "input": "$CAPTION",
+      "expression": "^[^\\r\\n]{1,96}?(?:[\\r\\n]|(?<=[.!?…])\\s)\\s*([\\s\\S]+)$|^([\\s\\S]{97,})$|$",
+      "config": { "parameters": { "format": "multiline" } },
+      "output": { "name": "DESCRIPTION", "type": "string", "show": true },
+      "description": "Skip the opening line or sentence already shown as the heading. Keep unbroken long captions intact"
+    }
+  ]
+}
