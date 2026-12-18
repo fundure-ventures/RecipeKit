@@ -1,139 +1,236 @@
 {
   "recipe_shortcut": "amazoncom",
   "list_type": "generic",
-  "engine_version": 20,
+  "engine_version": 25,
   "title": "Amazon.com",
-  "description": "Retrieve generic from amazon.com",
+  "description": "Save product previews from Amazon.com",
   "urls": [
-    "https://amazon.com",
-    "https://www.amazon.com"
+    "https://www.amazon.com/",
+    "https://amazon.com/"
   ],
   "headers": {
     "Accept-Language": "en-UK,en",
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.113 Safari/537.36"
   },
-  "autocomplete_steps": [],
+  "autocomplete_steps": null,
   "url_steps": [
     {
       "command": "load",
       "url": "$INPUT",
       "config": {
         "js": true,
-        "timeout": 15000,
-        "waitUntil": "networkidle0"
+        "timeout": 0
       },
-      "description": "Load Amazon product page"
-    },
-    {
-      "command": "store_url",
-      "output": {
-        "name": "URL"
-      },
-      "description": "Save the current URL"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='title']",
-      "attribute_name": "content",
-      "output": {
-        "name": "RAW_TITLE",
-        "type": "string"
-      },
-      "description": "Extract raw title from meta tag"
-    },
-    {
-      "command": "regex",
-      "input": "$RAW_TITLE",
-      "expression": "(?<=Amazon\\.com\\:\\s).+",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Strip Amazon.com prefix from title"
-    },
-    {
-      "command": "store_text",
-      "locator": "span#productTitle",
-      "output": {
-        "name": "TITLE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Fallback: extract title from product heading"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "meta[name='description']",
-      "attribute_name": "content",
-      "output": {
-        "name": "DESCRIPTION",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract description from meta tag"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "div.imgTagWrapper img",
-      "attribute_name": "data-old-hires",
-      "output": {
-        "name": "COVER",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract high-res product image"
-    },
-    {
-      "command": "store_attribute",
-      "locator": "img#landingImage",
-      "attribute_name": "src",
-      "output": {
-        "name": "COVER",
-        "type": "string",
-        "show": true
-      },
-      "description": "Fallback: extract cover from landing image src"
+      "description": "Follow the shared link once, including Amazon short links"
     },
     {
       "command": "store",
-      "input": "https://www.amazon.com/favicon.ico",
-      "output": {
-        "name": "FAVICON",
-        "type": "string",
-        "show": true
-      },
-      "description": "Set Amazon favicon URL directly"
+      "input": "$INPUT",
+      "output": {"name": "URL", "type": "string", "show": true},
+      "description": "Keep the shared URL and its selected variant"
     },
     {
       "command": "store_text",
-      "locator": "span.a-price > span.a-offscreen",
-      "output": {
-        "name": "PRICE",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract product price"
+      "locator": "#productTitle, #ebooksProductTitle",
+      "output": {"name": "HEADING", "type": "string", "show": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title'], meta[name='title']",
+      "attribute_name": "content",
+      "output": {"name": "PAGE_TITLE", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$PAGE_TITLE",
+      "expression": "^(?!Amazon\\.[a-z.]+$|Robot Check$|Amazon Sign-In$)(?:Amazon\\.[a-z.]+\\s*:\\s*)?(.+?)(?:\\s+[:|-]\\s+Amazon\\.[a-z.]+.*)?$|$",
+      "output": {"name": "CLEAN_TITLE", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$HEADING||$CLEAN_TITLE",
+      "output": {"name": "TITLE_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE_OPTIONS",
+      "expression": "^(?:\\|\\|)*([^|].*?)(?:\\|\\||$)|$",
+      "output": {"name": "TITLE", "type": "string", "show": true},
+      "description": "Prefer the product name over the storefront title"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "#landingImage[data-old-hires^='https://'], #imgTagWrapperId img[data-old-hires^='https://'], #imgBlkFront[data-old-hires^='https://']",
+      "attribute_name": "data-old-hires",
+      "output": {"name": "HIRES", "type": "string", "show": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "#landingImage[src^='https://'], #imgBlkFront[src^='https://'], #ebooksImgBlkFront[src^='https://'], #main-image[src^='https://']",
+      "attribute_name": "src",
+      "output": {"name": "MAIN_IMAGE", "type": "string", "show": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://']",
+      "attribute_name": "content",
+      "output": {"name": "SOCIAL_IMAGE", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$HIRES||$MAIN_IMAGE||$SOCIAL_IMAGE",
+      "output": {"name": "COVER_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$COVER_OPTIONS",
+      "expression": "^(?:\\|\\|)*([^|].*?)(?:\\|\\||$)|$",
+      "output": {"name": "COVER", "type": "string", "show": true},
+      "description": "Prefer the original product photo over resized images and social cards"
     },
     {
       "command": "store_text",
-      "locator": "span.a-icon-alt",
-      "output": {
-        "name": "RATING",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract star rating text"
+      "locator": "#productDescription > p:first-child",
+      "output": {"name": "DETAIL", "type": "string", "show": false}
     },
     {
       "command": "store_text",
-      "locator": "a#bylineInfo",
-      "output": {
-        "name": "BRAND",
-        "type": "string",
-        "show": true
-      },
-      "description": "Extract brand or seller name"
+      "locator": "#feature-bullets > ul > li:first-child > span.a-list-item",
+      "output": {"name": "FEATURE", "type": "string", "show": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description'], meta[name='description']",
+      "attribute_name": "content",
+      "output": {"name": "PAGE_SUMMARY", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$PAGE_SUMMARY",
+      "expression": "^(?!Amazon\\.[a-z.]+\\s*:|.*\\s:\\sAmazon\\.[a-z.]+)(.+)$|$",
+      "output": {"name": "SUMMARY", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$DETAIL||$FEATURE||$SUMMARY",
+      "output": {"name": "DESCRIPTION_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$DESCRIPTION_OPTIONS",
+      "expression": "^(?:\\|\\|)*([^|].*?)(?:\\|\\||$)|$",
+      "output": {"name": "DESCRIPTION", "type": "string", "show": true},
+      "description": "Use product copy before the page summary and skip duplicate Amazon title tags"
+    },
+    {
+      "command": "store_text",
+      "locator": "#productOverview_feature_div .po-brand .po-break-word, #productOverview_feature_div .po-brand td:last-child > span:last-child",
+      "output": {"name": "BRAND_VALUE", "type": "string", "show": false}
+    },
+    {
+      "command": "store_text",
+      "locator": "#bylineInfo",
+      "output": {"name": "BYLINE", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$BYLINE",
+      "expression": "^(?:(?:Brand|Marca|Marque|Marke|Marchio)\\s*:\\s*|Visit the |Visita la tienda de |Visita lo Store di |Visiter la boutique )(.+?)(?: Store)?$|$",
+      "output": {"name": "STORE_BRAND", "type": "string", "show": false},
+      "description": "Only use a recognized brand or store label, never a book author"
+    },
+    {
+      "command": "store",
+      "input": "$BRAND_VALUE||$STORE_BRAND",
+      "output": {"name": "BRAND_OPTIONS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$BRAND_OPTIONS",
+      "expression": "^(?:\\|\\|)*([^|].*?)(?:\\|\\||$)|$",
+      "output": {"name": "BRAND", "type": "string", "show": true},
+      "description": "Prefer the selected product's brand over the store name"
+    },
+    {
+      "command": "store_text",
+      "locator": "#variation_size_name .selection",
+      "output": {"name": "VARIANT_SIZE", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$VARIANT_SIZE",
+      "expression": "^(.{1,60})$|$",
+      "output": {"name": "SIZE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_count",
+      "locator": "#corePrice_feature_div .apex-pricetopay-value:not(.a-text-price) > .a-offscreen",
+      "output": {"name": "BUY_COUNT", "type": "string", "show": false}
+    },
+    {
+      "command": "store_text",
+      "locator": "#corePrice_feature_div .apex-pricetopay-value:not(.a-text-price) > .a-offscreen",
+      "output": {"name": "BUY_PRICE", "type": "string", "show": false}
+    },
+    {
+      "command": "store_count",
+      "locator": "#corePriceDisplay_desktop_feature_div .priceToPay > .a-offscreen, #corePrice_feature_div .priceToPay > .a-offscreen, #corePrice_mobile_feature_div .priceToPay > .a-offscreen, #priceblock_ourprice, #priceblock_dealprice",
+      "output": {"name": "OFFER_COUNT", "type": "string", "show": false}
+    },
+    {
+      "command": "store_text",
+      "locator": "#corePriceDisplay_desktop_feature_div .priceToPay > .a-offscreen, #corePrice_feature_div .priceToPay > .a-offscreen, #corePrice_mobile_feature_div .priceToPay > .a-offscreen, #priceblock_ourprice, #priceblock_dealprice",
+      "output": {"name": "OFFER", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "$BUY_COUNT||$BUY_PRICE||$OFFER_COUNT||$OFFER",
+      "output": {"name": "OFFER_CHECK", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$OFFER_CHECK",
+      "expression": "^1\\|\\|([^|]+)\\|\\||^0\\|\\|\\|\\|1\\|\\|(.+)$|$",
+      "output": {"name": "SINGLE_PRICE", "type": "string", "show": false},
+      "description": "Prefer one buy box price. Only fall back to the main display when there is no buy box price element."
+    },
+    {
+      "command": "regex",
+      "input": "$SINGLE_PRICE",
+      "expression": "^(?:(?:(?:R|CA|US|A)?\\$|[£¥₹€₩₺]|EUR|GBP|USD|CAD|AUD|BRL|JPY|INR)\\s*\\d+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?\\s*(?:[$£¥₹€₩₺]|zł|kr|EUR|GBP|USD))$|$",
+      "output": {"name": "PRICE", "type": "string", "show": true},
+      "description": "Keep currency with a single amount. Omit ranges and installments."
+    },
+    {
+      "command": "store_attribute",
+      "locator": "#acrPopover[title]",
+      "attribute_name": "title",
+      "output": {"name": "STAR_LABEL", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$STAR_LABEL",
+      "expression": "^([0-4](?:[.,]\\d)?|5(?:[.,]0)?)\\s+(?:out of|de|sur|von|su|/)\\s+5\\b|$",
+      "output": {"name": "STAR_VALUE", "type": "string", "show": false},
+      "description": "Read the main product rating only"
+    },
+    {
+      "command": "store",
+      "input": "$STAR_VALUE / 5",
+      "output": {"name": "SCALE", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$SCALE",
+      "expression": "^\\d(?:[.,]\\d)? / 5$|$",
+      "output": {"name": "STARS", "type": "string", "show": true},
+      "description": "Show Amazon's five-star scale in a detail row instead of a generic ten-point rating"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "link[rel='icon'][href^='https://'], link[rel='shortcut icon'][href^='https://']",
+      "attribute_name": "href",
+      "output": {"name": "FAVICON", "type": "string", "show": true}
     }
   ]
 }
