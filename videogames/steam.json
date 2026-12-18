@@ -1,0 +1,342 @@
+{
+  "recipe_shortcut": "steam_videogames",
+  "list_type": "videogames",
+  "engine_version": 25,
+  "title": "Steam Videogames",
+  "description": "Save a game from a Steam store link",
+  "urls": [
+    "https://store.steampowered.com/app/",
+    "http://store.steampowered.com/app/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Listy/1.0"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^https?://store\\.steampowered\\.com/app/([1-9][0-9]{0,9})(?=[/?#]|$)|$",
+      "output": {"name": "APPID"},
+      "description": "Use only the numeric app ID. Never forward the shared query or fragment."
+    },
+    {
+      "command": "store",
+      "input": "https://store.steampowered.com/app/$APPID",
+      "output": {"name": "STORE_URL"}
+    },
+    {
+      "command": "regex",
+      "input": "$STORE_URL",
+      "expression": "^https://store\\.steampowered\\.com/app/[0-9]+$|$",
+      "output": {"name": "URL", "type": "string", "show": true},
+      "description": "Keep a stable store link independent of the localized slug."
+    },
+    {
+      "command": "store",
+      "input": "$SYSTEM_LANGUAGE|$SYSTEM_LOCALE",
+      "output": {"name": "LOCALES"},
+      "description": "Use the device language supplied by RecipeCore or Android."
+    },
+    {
+      "command": "regex",
+      "input": "$LOCALES",
+      "expression": "(?:^|\\|)([a-z]{2})(?=[_|\\-]|$)|$",
+      "output": {"name": "LANG_CODE"}
+    },
+    {
+      "command": "store",
+      "input": "{\"ar\":\"arabic\",\"bg\":\"bulgarian\",\"cs\":\"czech\",\"da\":\"danish\",\"de\":\"german\",\"el\":\"greek\",\"en\":\"english\",\"es\":\"spanish\",\"fi\":\"finnish\",\"fr\":\"french\",\"hu\":\"hungarian\",\"id\":\"indonesian\",\"it\":\"italian\",\"ja\":\"japanese\",\"ko\":\"koreana\",\"ms\":\"malay\",\"nb\":\"norwegian\",\"nl\":\"dutch\",\"no\":\"norwegian\",\"pl\":\"polish\",\"pt\":\"portuguese\",\"ro\":\"romanian\",\"ru\":\"russian\",\"sv\":\"swedish\",\"th\":\"thai\",\"tr\":\"turkish\",\"uk\":\"ukrainian\",\"vi\":\"vietnamese\",\"zh\":\"schinese\"}",
+      "output": {"name": "LANGUAGES"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$LANGUAGES",
+      "locator": "$LANG_CODE",
+      "output": {"name": "LOCALIZED"}
+    },
+    {
+      "command": "store",
+      "input": "$LOCALIZED|english",
+      "output": {"name": "LANG_OPTIONS"}
+    },
+    {
+      "command": "regex",
+      "input": "$LANG_OPTIONS",
+      "expression": "[a-z]+|$",
+      "output": {"name": "STEAM_LANG"},
+      "description": "Fall back to English for unrecognized device languages."
+    },
+    {
+      "command": "api_request",
+      "url": "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=%7B%22ids%22%3A%5B%7B%22appid%22%3A$APPID%7D%5D%2C%22context%22%3A%7B%22language%22%3A%22$STEAM_LANG%22%2C%22country_code%22%3A%22$SYSTEM_REGION%22%7D%2C%22data_request%22%3A%7B%22include_assets%22%3Atrue%2C%22include_basic_info%22%3Atrue%7D%7D",
+      "config": {"method": "GET"},
+      "output": {"name": "BROWSE"},
+      "description": "Read the store summary, developer credits and exact artwork filenames."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].name",
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].basic_info.short_description",
+      "output": {"name": "DESCRIPTION", "type": "string", "show": true}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].assets.library_capsule_2x",
+      "output": {"name": "RETINA"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].assets.library_capsule",
+      "output": {"name": "PORTRAIT"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].assets.header",
+      "output": {"name": "BANNER"}
+    },
+    {
+      "command": "store",
+      "input": "$RETINA|$PORTRAIT|$BANNER",
+      "output": {"name": "ARTWORK"}
+    },
+    {
+      "command": "regex",
+      "input": "$ARTWORK",
+      "expression": "(?:^|\\|)((?:[a-fA-F0-9]+/)?[a-zA-Z0-9_-]+\\.(?:jpg|jpeg|png|webp))(?=\\||$)|$",
+      "output": {"name": "FILENAME"},
+      "description": "Prefer portrait library artwork. Fall back to the store header if no portrait is listed."
+    },
+    {
+      "command": "store",
+      "input": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/$APPID/$FILENAME",
+      "output": {"name": "ASSET_URL"}
+    },
+    {
+      "command": "regex",
+      "input": "$ASSET_URL",
+      "expression": "^https://shared\\.akamai\\.steamstatic\\.com/store_item_assets/steam/apps/[0-9]+/[^ ]+\\.[a-z]+$|$",
+      "output": {"name": "COVER", "type": "string", "show": true},
+      "description": "Omit the cover when Steam has no artwork."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].type",
+      "output": {"name": "APP_TYPE"}
+    },
+    {
+      "command": "store",
+      "input": "$APP_TYPE:$APPID",
+      "output": {"name": "APP_KEY"}
+    },
+    {
+      "command": "regex",
+      "input": "$APP_KEY",
+      "expression": "^0:([0-9]+)$|$",
+      "output": {"name": "GAMEID"},
+      "description": "Only add game details to games. Steam also sells software and DLC."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$BROWSE",
+      "locator": "response.store_items.[0].basic_info.developers.[$i].name",
+      "config": {"loop": {"index": "i", "from": 0, "to": "2", "step": 1}},
+      "output": {"name": "STUDIO$i"}
+    },
+    {
+      "command": "store",
+      "input": "$STUDIO0, $STUDIO1, $STUDIO2",
+      "output": {"name": "STUDIOS"}
+    },
+    {
+      "command": "regex",
+      "input": "$STUDIOS",
+      "expression": "^([^,].*?)(?:,\\s*)*$|$",
+      "output": {"name": "PRODUCTION_COMPANIES", "type": "string", "show": true},
+      "description": "List the credited studios. AUTHOR is reserved for directors."
+    },
+    {
+      "command": "api_request",
+      "url": "https://store.steampowered.com/api/appdetails?appids=$APPID&cc=$SYSTEM_REGION&l=english&filters=genres,platforms,categories,release_date",
+      "config": {"method": "GET"},
+      "output": {"name": "DETAILS"},
+      "description": "Only request the extra fields needed for game details. Keep the preview if these are unavailable."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.release_date.date",
+      "output": {"name": "RELEASE"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "\\b([12][0-9]{3})$|$",
+      "output": {"name": "DATE", "type": "date", "show": true},
+      "description": "Use the store release year, including year-only announcements."
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "\\b([A-Z][a-z]{2})\\b|$",
+      "output": {"name": "MONTH_NAME"}
+    },
+    {
+      "command": "store",
+      "input": "{\"Jan\":\"01\",\"Feb\":\"02\",\"Mar\":\"03\",\"Apr\":\"04\",\"May\":\"05\",\"Jun\":\"06\",\"Jul\":\"07\",\"Aug\":\"08\",\"Sep\":\"09\",\"Oct\":\"10\",\"Nov\":\"11\",\"Dec\":\"12\"}",
+      "output": {"name": "MONTHS"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$MONTHS",
+      "locator": "$MONTH_NAME",
+      "output": {"name": "MONTH"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "\\b([0-9]{1,2})\\b|$",
+      "output": {"name": "DAY"},
+      "description": "Steam uses both Apr 18, 2011 and 18 Apr, 2011."
+    },
+    {
+      "command": "store",
+      "input": "0$DAY",
+      "output": {"name": "PADDED_DAY"}
+    },
+    {
+      "command": "regex",
+      "input": "$PADDED_DAY",
+      "expression": "([0-9]{2})$|$",
+      "output": {"name": "DAY_NUMBER"}
+    },
+    {
+      "command": "store",
+      "input": "$DATE-$MONTH-$DAY_NUMBER",
+      "output": {"name": "ISO_DATE"}
+    },
+    {
+      "command": "regex",
+      "input": "$ISO_DATE",
+      "expression": "^[0-9]{4}-[0-9]{2}-(?:0[1-9]|[12][0-9]|3[01])$|$",
+      "output": {"name": "RELEASE_DATE", "type": "date", "show": true},
+      "description": "Emit an exact date only when all parts are present."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.genres.[$i].description",
+      "config": {"loop": {"index": "i", "from": 0, "to": "2", "step": 1}},
+      "output": {"name": "STYLE$i"}
+    },
+    {
+      "command": "store",
+      "input": "$STYLE0, $STYLE1, $STYLE2",
+      "output": {"name": "STYLES"}
+    },
+    {
+      "command": "regex",
+      "input": "$STYLES",
+      "expression": "^([^,].*?)(?:,\\s*)*$|$",
+      "output": {"name": "GENRE", "type": "string", "show": true},
+      "description": "Show up to three store genres in order."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.platforms.windows",
+      "output": {"name": "OS_WINDOWS"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.platforms.mac",
+      "output": {"name": "OS_MAC"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.platforms.linux",
+      "output": {"name": "OS_LINUX"}
+    },
+    {
+      "command": "store",
+      "input": "$OS_WINDOWS, Windows|$OS_MAC, macOS|$OS_LINUX, Linux",
+      "output": {"name": "OS_FLAGS"},
+      "description": "Clients read JSON booleans as true/false or 1/0."
+    },
+    {
+      "command": "regex",
+      "input": "$OS_FLAGS",
+      "expression": "(?:true|1)(, Windows)|$",
+      "output": {"name": "WIN"}
+    },
+    {
+      "command": "regex",
+      "input": "$OS_FLAGS",
+      "expression": "(?:true|1)(, macOS)|$",
+      "output": {"name": "MAC"}
+    },
+    {
+      "command": "regex",
+      "input": "$OS_FLAGS",
+      "expression": "(?:true|1)(, Linux)|$",
+      "output": {"name": "LINUX"}
+    },
+    {
+      "command": "store",
+      "input": "$WIN$MAC$LINUX",
+      "output": {"name": "PLATFORMS"}
+    },
+    {
+      "command": "regex",
+      "input": "$PLATFORMS",
+      "expression": "^, (.+)$|$",
+      "output": {"name": "TAGS", "type": "string", "show": true},
+      "description": "Only include platforms marked as supported."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.categories.[$i].id",
+      "config": {"loop": {"index": "i", "from": 0, "to": "5", "step": 1}},
+      "output": {"name": "CATEGORY$i"}
+    },
+    {
+      "command": "store",
+      "input": "{\"id2\":\", Single-player\",\"id1\":\", Multiplayer\",\"id9\":\", Co-op\"}",
+      "output": {"name": "MODE_NAMES"},
+      "description": "Map the leading Steam player categories to Listy modes, ignoring features such as achievements."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$MODE_NAMES",
+      "locator": "id$CATEGORY$i",
+      "config": {"loop": {"index": "i", "from": 0, "to": "5", "step": 1}},
+      "output": {"name": "MODE$i"}
+    },
+    {
+      "command": "store",
+      "input": "$MODE0$MODE1$MODE2$MODE3$MODE4$MODE5",
+      "output": {"name": "MODES"}
+    },
+    {
+      "command": "regex",
+      "input": "$MODES",
+      "expression": "^, (.+)$|$",
+      "output": {"name": "GAME_MODES", "type": "string", "show": true},
+      "description": "Let Listy derive the player badge from supported modes."
+    }
+  ]
+}
