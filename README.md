@@ -281,7 +281,11 @@ Two optional strings are available in `config.parameters`.
 - Optional `values` restricts a list to exact, case-insensitive matches. Separate names with commas and append aliases with `|`. For example, `"values": "Linux, Windows|windows pc|microsoft windows"` emits each matching display name once.
 - `format: "isoDate"` accepts a complete, valid Gregorian object with integer `year`, `month` and `day`. It returns `YYYY-MM-DD` or empty text.
 
-The [videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
+The [IMDb videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
+
+The [Steam recipe](videogames/steam.json) handles store links under `/app/<id>`. IMDb continues to provide search. Steam's Store Browse response supplies the localized summary, studio credits and library artwork. Prefer the high-resolution portrait, then the standard portrait and finally the store header. The recipe maps device languages to [Steam language codes](https://partner.steamgames.com/doc/store/localization/languages) with English as the fallback.
+
+A second, filtered store request supplies platforms, genres, modes, the Steam release date and the regional price. For games, `PRICE` keeps Steam’s `price_overview.final_formatted` at import time, including the currency and any discount. It stays empty when Steam returns no price, including for free games. Only a complete offer with a positive discount returns `ORIGINAL_PRICE` (formatted list price) and `DISCOUNT_PERCENT` (whole percent without the sign). Steam supplies both amounts and the percentage. These values do not update in the background. Keep the date and genre source in English for consistent parsing. The recipe uses engine 25 commands so older clients can read the preview. It keeps up to three studios and genres and checks the first six feature IDs for single-player, multiplayer and co-op. Software and DLC keep their preview without game modes, genres, platforms or a game release date. Steam review percentages are omitted because Listy displays a score out of ten.
 
 ### Transform Commands
 
@@ -443,6 +447,18 @@ Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_
 
 For Apple Music album links with an `i` parameter, select the song recipe to retrieve the individual track. Both recipes accept album paths because the host matches URL prefixes. Legacy links without a storefront use the US catalog.
 
+### Spotify shared links
+
+The [album](albums/spotify.json), [artist](artists/spotify.json) and [song](songs/spotify.json) recipes use engine 25 commands. Keep all three in the catalog. Clients match URL prefixes, so each recipe lists its own `open.spotify.com` path and localized `intl-*` variants. A domain alone cannot distinguish an album from a track, artist, playlist or podcast.
+
+Each recipe loads one public page using the case-sensitive Spotify ID. The canonical `URL` omits the locale, query and fragment. Search stays with the existing autocomplete provider.
+
+- Albums use the page heading, credited artists and release year. `TRACK_COUNT` counts the song references in the page metadata. The visible track rows can be a subset.
+- Artists use the portrait and available biography. Popular tracks follow the order on the page.
+- Songs use the artist credits, album and release year. The full duration is converted from seconds to milliseconds.
+
+The recipes reuse the one-based music fields above and omit audio previews. Run the offline examples with `bun test albums/spotify.test.js artists/spotify.test.js songs/spotify.test.js`.
+
 ### Fragrantica shared links
 
 The [Fragrantica recipe](generic/fragranticacom.json) stays in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
@@ -464,11 +480,11 @@ Recipes must specify a `list_type` that matches one of these categories:
 | `books` | books/ | Books | Goodreads |
 | `anime` | anime/ | Anime series | AniDB, AniSearch |
 | `manga` | manga/ | Manga series | AniSearch |
-| `videogames` | videogames/ | Video games | IMDB |
+| `videogames` | videogames/ | Video games | IMDb, Steam (links) |
 | `boardgames` | boardgames/ | Board games | BoardGameGeek |
-| `albums` | albums/ | Music albums | Apple Music |
-| `songs` | songs/ | Individual songs | Apple Music |
-| `artists` | artists/ | Music artists | Apple Music |
+| `albums` | albums/ | Music albums | Apple Music, Spotify |
+| `songs` | songs/ | Individual songs | Apple Music, Spotify |
+| `artists` | artists/ | Music artists | Apple Music, Spotify |
 | `podcasts` | podcasts/ | Podcasts | Apple Podcasts |
 | `software` | software/ | Apps/software | App Store, Play Store |
 | `wines` | wines/ | Wines | Vivino |

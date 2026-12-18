@@ -1,0 +1,125 @@
+{
+  "recipe_shortcut": "spotify_albums",
+  "list_type": "albums",
+  "engine_version": 25,
+  "title": "Spotify Albums",
+  "description": "Save albums from public Spotify links",
+  "urls": [
+    "https://open.spotify.com/album/",
+    "https://open.spotify.com/intl-ar/album/",
+    "https://open.spotify.com/intl-de/album/",
+    "https://open.spotify.com/intl-en/album/",
+    "https://open.spotify.com/intl-es/album/",
+    "https://open.spotify.com/intl-fr/album/",
+    "https://open.spotify.com/intl-id/album/",
+    "https://open.spotify.com/intl-it/album/",
+    "https://open.spotify.com/intl-ja/album/",
+    "https://open.spotify.com/intl-ko/album/",
+    "https://open.spotify.com/intl-nl/album/",
+    "https://open.spotify.com/intl-pl/album/",
+    "https://open.spotify.com/intl-pt/album/",
+    "https://open.spotify.com/intl-th/album/",
+    "https://open.spotify.com/intl-tr/album/",
+    "https://open.spotify.com/intl-vi/album/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^https://open\\.spotify\\.com/(?:intl-[a-zA-Z-]+/)?(album/[A-Za-z0-9]{22})/?(?:[?#].*)?$|$",
+      "output": {"name": "RESOURCE"}
+    },
+    {
+      "command": "store",
+      "input": "https://open.spotify.com/$RESOURCE",
+      "output": {"name": "PAGE"}
+    },
+    {
+      "command": "regex",
+      "input": "$PAGE",
+      "expression": "^https://open\\.spotify\\.com/\\w+/[A-Za-z0-9]{22}$|$",
+      "output": {"name": "URL", "type": "string", "show": true}
+    },
+    {
+      "command": "load",
+      "url": "$URL",
+      "config": {"js": false},
+      "description": "Load the public page without the locale, share token or playback position."
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://i.scdn.co/image/']",
+      "attribute_name": "content",
+      "output": {"name": "COVER", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": "h1",
+      "output": {"name": "HEADING"}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {"name": "SOCIAL_TITLE"}
+    },
+    {
+      "command": "store",
+      "input": "$HEADING||$SOCIAL_TITLE",
+      "output": {"name": "TITLES"}
+    },
+    {
+      "command": "regex",
+      "input": "$TITLES",
+      "expression": "^(.+?)\\|\\||^\\|\\|Listen to (.+) - (?:Album|Single|EP|Compilation) by .+ \\| Spotify$|^\\|\\|([^|]+)$|$",
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {"name": "SUMMARY"}
+    },
+    {
+      "command": "regex",
+      "input": "$SUMMARY",
+      "expression": "^(.+?)\\s+·\\s+|$",
+      "output": {"name": "AUTHOR", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[name='music:release_date']",
+      "attribute_name": "content",
+      "output": {"name": "RELEASE"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "^[0-9]{4}(?=-|$)|$",
+      "output": {"name": "DATE", "type": "date", "show": true, "format": "YYYY"}
+    },
+    {
+      "command": "store_count",
+      "locator": "meta[name='music:song']",
+      "output": {"name": "TRACK_COUNT", "type": "int", "show": true}
+    },
+    {
+      "command": "store_count",
+      "locator": "[data-testid='track-row']",
+      "output": {"name": "ROWS"}
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-testid='track-row']:nth-child($i) [data-encore-id='listRowTitle']",
+      "output": {"name": "TRACK_TITLE$i", "type": "string", "show": true},
+      "config": {
+        "loop": {"index": "i", "from": 1, "to": "$ROWS", "step": 1}
+      }
+    }
+  ]
+}

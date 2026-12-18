@@ -1,0 +1,131 @@
+{
+  "recipe_shortcut": "spotify_songs",
+  "list_type": "songs",
+  "engine_version": 25,
+  "title": "Spotify Songs",
+  "description": "Save songs from public Spotify links",
+  "urls": [
+    "https://open.spotify.com/track/",
+    "https://open.spotify.com/intl-ar/track/",
+    "https://open.spotify.com/intl-de/track/",
+    "https://open.spotify.com/intl-en/track/",
+    "https://open.spotify.com/intl-es/track/",
+    "https://open.spotify.com/intl-fr/track/",
+    "https://open.spotify.com/intl-id/track/",
+    "https://open.spotify.com/intl-it/track/",
+    "https://open.spotify.com/intl-ja/track/",
+    "https://open.spotify.com/intl-ko/track/",
+    "https://open.spotify.com/intl-nl/track/",
+    "https://open.spotify.com/intl-pl/track/",
+    "https://open.spotify.com/intl-pt/track/",
+    "https://open.spotify.com/intl-th/track/",
+    "https://open.spotify.com/intl-tr/track/",
+    "https://open.spotify.com/intl-vi/track/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^https://open\\.spotify\\.com/(?:intl-[a-zA-Z-]+/)?(track/[A-Za-z0-9]{22})/?(?:[?#].*)?$|$",
+      "output": {"name": "RESOURCE"}
+    },
+    {
+      "command": "store",
+      "input": "https://open.spotify.com/$RESOURCE",
+      "output": {"name": "PAGE"}
+    },
+    {
+      "command": "regex",
+      "input": "$PAGE",
+      "expression": "^https://open\\.spotify\\.com/\\w+/[A-Za-z0-9]{22}$|$",
+      "output": {"name": "URL", "type": "string", "show": true}
+    },
+    {
+      "command": "load",
+      "url": "$URL",
+      "config": {"js": false},
+      "description": "Load the public page without the locale, share token or playback position."
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://i.scdn.co/image/']",
+      "attribute_name": "content",
+      "output": {"name": "COVER", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[name='music:release_date']",
+      "attribute_name": "content",
+      "output": {"name": "RELEASE"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "^[0-9]{4}(?=-|$)|$",
+      "output": {"name": "DATE", "type": "date", "show": true, "format": "YYYY"}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[name='music:musician_description']",
+      "attribute_name": "content",
+      "output": {"name": "AUTHOR", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {"name": "SUMMARY"}
+    },
+    {
+      "command": "regex",
+      "input": "$SUMMARY",
+      "expression": "^.+?\\s+·\\s+(.+)\\s+·\\s+[^·]+\\s+·\\s+[0-9]{4}$|$",
+      "output": {"name": "ALBUM", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {"name": "TRACK_TITLE$i", "type": "string", "show": true},
+      "config": {
+        "loop": {"index": "i", "from": 1, "to": "1", "step": 1}
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[name='music:duration']",
+      "attribute_name": "content",
+      "output": {"name": "SECONDS"}
+    },
+    {
+      "command": "store",
+      "input": "000",
+      "output": {"name": "MILLIS_SUFFIX"}
+    },
+    {
+      "command": "store",
+      "input": "$SECONDS$MILLIS_SUFFIX",
+      "output": {"name": "MILLIS"}
+    },
+    {
+      "command": "regex",
+      "input": "$MILLIS",
+      "expression": "^[1-9][0-9]*000$|$",
+      "output": {"name": "TRACK_DURATION_MS$i", "type": "int", "show": true},
+      "config": {
+        "loop": {"index": "i", "from": 1, "to": "1", "step": 1}
+      }
+    }
+  ]
+}
