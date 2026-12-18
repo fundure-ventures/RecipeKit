@@ -76,7 +76,7 @@ const ENGINE_VERSION = 20; // From package.json
 const ALLOWED_LIST_TYPES = [
   'albums', 'anime', 'artists', 'beers', 'boardgames', 'books',
   'food', 'generic', 'manga', 'movies', 'podcasts', 'recipes',
-  'restaurants', 'software', 'songs', 'tv_shows', 'videogames', 'wines'
+  'restaurants', 'social', 'software', 'songs', 'tv_shows', 'videogames', 'wines'
 ];
 
 // Default headers matching existing recipes
