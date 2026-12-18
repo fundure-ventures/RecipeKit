@@ -57,6 +57,22 @@ describe(RECIPE, () => {
     );
   });
 
+  test.each([
+    [{ collectionPrice: 9.99, currency: "EUR" }, "9.99 EUR"],
+    [{ collectionPrice: 9.99, currency: "USD" }, "9.99 USD"],
+    [{ collectionPrice: 1500, currency: "JPY" }, "1500 JPY"],
+    [{ collectionPrice: -1, currency: "USD" }, ""],
+    [{ collectionPrice: 9.99 }, ""],
+    [{ currency: "EUR" }, ""],
+  ])("returns a complete album price for %j", async (album, expected) => {
+    const engine = new RecipeEngine();
+    engine.set("JSON", { results: [album, { trackPrice: 1.29, currency: "GBP" }] });
+    const start = albumRecipe.url_steps.findIndex(step => step.locator === "results.[0].collectionPrice");
+    const end = albumRecipe.url_steps.findIndex(step => step.output?.name === "PRICE");
+    await engine.executeSteps(albumRecipe.url_steps.slice(start, end + 1));
+    expect(engine.get("PRICE")).toBe(expected);
+  });
+
   test("keeps track indexes when the catalog is partial or a preview is missing", async () => {
     const engine = new RecipeEngine();
     engine.set("JSON", {

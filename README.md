@@ -443,6 +443,8 @@ For content-specific fields (wines, recipes, restaurants, etc.), refer to `schem
 
 ### Apple Music tracks
 
+Album `PRICE` combines the collection's `collectionPrice` and `currency` from the same Apple lookup result (for example, `9.99 EUR`). Omit the price when either field is missing or Apple returns a negative amount.
+
 Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_MS$i` and `TRACK_PREVIEW_URL$i` fields. The duration is for the full song in milliseconds. Duration and preview are optional. A single song uses index 1. Albums expose the catalog total in `TRACK_COUNT` and enumerate only the tracks returned by Apple. Artists use up to five tracks from the Apple Music page in one batch lookup.
 
 For Apple Music album links with an `i` parameter, select the song recipe to retrieve the individual track. Both recipes accept album paths because the host matches URL prefixes. Legacy links without a storefront use the US catalog.
