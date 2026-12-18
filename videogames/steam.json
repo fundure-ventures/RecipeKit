@@ -168,10 +168,46 @@
     },
     {
       "command": "api_request",
-      "url": "https://store.steampowered.com/api/appdetails?appids=$APPID&cc=$SYSTEM_REGION&l=english&filters=genres,platforms,categories,release_date",
+      "url": "https://store.steampowered.com/api/appdetails?appids=$APPID&cc=$SYSTEM_REGION&l=english&filters=genres,platforms,categories,release_date,price_overview",
       "config": {"method": "GET"},
       "output": {"name": "DETAILS"},
       "description": "Only request the extra fields needed for game details. Keep the preview if these are unavailable."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.price_overview.final_formatted",
+      "output": {"name": "PRICE", "type": "string", "show": true},
+      "description": "Keep the regional price after discounts, including Steam's currency formatting. Leave it empty without an offer."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.price_overview.initial_formatted",
+      "output": {"name": "LIST_AMOUNT"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$DETAILS",
+      "locator": "$GAMEID.data.price_overview.discount_percent",
+      "output": {"name": "REDUCTION"}
+    },
+    {
+      "command": "store",
+      "input": "$REDUCTION|$LIST_AMOUNT|$PRICE",
+      "output": {"name": "OFFER_PARTS"}
+    },
+    {
+      "command": "regex",
+      "input": "$OFFER_PARTS",
+      "expression": "^(?:[1-9][0-9]?|100)\\|([^|]+)\\|[^|]+$|$",
+      "output": {"name": "ORIGINAL_PRICE", "type": "string", "show": true}
+    },
+    {
+      "command": "regex",
+      "input": "$OFFER_PARTS",
+      "expression": "^([1-9][0-9]?|100)\\|[^|]+\\|[^|]+$|$",
+      "output": {"name": "DISCOUNT_PERCENT", "type": "string", "show": true}
     },
     {
       "command": "json_store_text",

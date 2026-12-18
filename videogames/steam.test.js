@@ -40,13 +40,14 @@ describe('Steam store links', () => {
             basic_info: { short_description: 'Solve puzzles', developers: [{ name: 'First' }, { name: 'Second' }] }
         }, {
             release_date: { date: '18 Apr, 2011' },
+            price_overview: { currency: 'EUR', initial_formatted: '9,69€', final_formatted: '1,93€', discount_percent: 80 },
             platforms: { windows: true, mac: false, linux: true },
             genres: [{ description: 'Action' }, { description: 'Adventure' }],
             categories: [2, 1, 9, 22, 23, 62].map(id => ({ id }))
         }, store + '/Portal_2/?l=spanish&utm_source=private#extras');
 
         expect(result).toEqual({
-            URL: store, TITLE: 'Portal 2', DESCRIPTION: 'Solve puzzles',
+            URL: store, TITLE: 'Portal 2', DESCRIPTION: 'Solve puzzles', PRICE: '1,93€', ORIGINAL_PRICE: '9,69€', DISCOUNT_PERCENT: '80',
             COVER: cdn + 'a1b2/library_capsule_2x.jpg',
             PRODUCTION_COMPANIES: 'First, Second', GAME_MODES: 'Single-player, Multiplayer, Co-op',
             GENRE: 'Action, Adventure', TAGS: 'Windows, Linux', DATE: '2011', RELEASE_DATE: '2011-04-18'
@@ -56,7 +57,31 @@ describe('Steam store links', () => {
             ids: [{ appid: 620 }], context: { country_code: 'ES', language: 'spanish' }
         });
         expect(requests[1].searchParams.get('appids')).toBe('620');
+        expect(requests[1].searchParams.get('cc')).toBe('ES');
+        expect(requests[1].searchParams.get('filters').split(',')).toContain('price_overview');
         expect(requests.join(' ')).not.toContain('private');
+    });
+
+    test('preserves a regular regional price and never substitutes the original amount or zero', async () => {
+        const { result } = await extract({ type: 0 }, { price_overview: { final_formatted: '¥ 1,200' } });
+        expect(result.PRICE).toBe('¥ 1,200');
+        for (const data of [undefined, {}, { is_free: true }, { price_overview: { initial_formatted: '9,69€' } }]) {
+            const { result } = await extract({ type: 0 }, data);
+            expect(result.PRICE).toBe('');
+        }
+    });
+
+    test('shows a discount only with a final amount, an original amount and a valid percentage', async () => {
+        const amounts = { initial_formatted: '$20.00', final_formatted: '$15.00' };
+        for (const offer of [
+            { ...amounts, discount_percent: 0 }, { ...amounts, discount_percent: 101 },
+            { ...amounts, discount_percent: -5 }, amounts,
+            { discount_percent: 25, initial_formatted: '$20.00' },
+            { discount_percent: 25, final_formatted: '$15.00' }
+        ]) {
+            const { result } = await extract({ type: 0 }, { price_overview: offer });
+            expect(result).toMatchObject({ PRICE: offer.final_formatted ?? '', ORIGINAL_PRICE: '', DISCOUNT_PERCENT: '' });
+        }
     });
 
     test('accepts an Android locale and defaults to English for unsupported languages', async () => {
@@ -97,8 +122,8 @@ describe('Steam store links', () => {
 
     test('avoids game metadata on software and unavailable apps', async () => {
         for (const item of [{ type: 6, name: 'Tool' }, undefined]) {
-            const { result } = await extract(item, { platforms: { windows: true }, categories: [{ id: 2 }] });
-            expect(result).toMatchObject({ TAGS: '', GAME_MODES: '', GENRE: '', COVER: '' });
+            const { result } = await extract(item, { price_overview: { final_formatted: '9,99€' }, platforms: { windows: true }, categories: [{ id: 2 }] });
+            expect(result).toMatchObject({ TAGS: '', GAME_MODES: '', GENRE: '', COVER: '', PRICE: '' });
         }
     });
 
