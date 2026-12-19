@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "anime_anisearch",
   "list_type": "anime",
-  "engine_version": 19,
+  "engine_version": 25,
   "title": "Anisearch",
   "description": "A recipe to get a list of animes from Anisearch",
   "urls": [
@@ -34,148 +34,7 @@
     "fr"
   ],
   "language_default": "COM",
-  "autocomplete_steps": [
-    {
-      "command": "load",
-      "url": "https://www.anisearch.$SYSTEM_REGION",
-      "config": {
-        "js": true
-      }
-    },
-    {
-      "command": "store_attribute",
-      "locator": "#footer",
-      "attribute_name": "data-search",
-      "output": {
-        "name": "SEARCH",
-        "type": "string"
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$SEARCH",
-      "expression": "^([^,]*)",
-      "output": {
-        "name": "KEYSEARCH",
-        "type": "string"
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$SEARCH",
-      "expression": "(?<=,)[^,]*",
-      "output": {
-        "name": "VALUESEARCH",
-        "type": "string"
-      }
-    },
-    {
-      "command": "load",
-      "url": "https://www.anisearch.$SYSTEM_REGION/anime/index?text=$INPUT&char=all&$KEYSEARCH=$VALUESEARCH",
-      "config": {
-        "js": true,
-        "timeout": 1,
-        "headers": {
-          "Accept-Language": "en-UK,en",
-          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36",
-          "Cookie": "$KEYSEARCH=$VALUESEARCH"
-        }
-      }
-    },
-    {
-      "command": "store_attribute",
-      "locator": "ul.covers li:nth-child($i) a img",
-      "attribute_name": "src",
-      "output": {
-        "name": "COVER$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store_text",
-      "locator": "ul.covers li:nth-child($i) span.title",
-      "output": {
-        "name": "TITLE$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store_text",
-      "locator": "ul.covers li:nth-child($i) span.date",
-      "output": {
-        "name": "SUBTITLE$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "regex",
-      "input": "$SUBTITLE$i",
-      "expression": "\\d\\d\\d\\d",
-      "output": {
-        "name": "SUBTITLE$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store_attribute",
-      "locator": "ul.covers li:nth-child($i) a",
-      "attribute_name": "href",
-      "output": {
-        "name": "URL$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    },
-    {
-      "command": "store",
-      "input": "https://www.anisearch.$SYSTEM_REGION/$URL$i",
-      "output": {
-        "name": "URL$i"
-      },
-      "config": {
-        "loop": {
-          "index": "i",
-          "from": 1,
-          "to": 6,
-          "step": 1
-        }
-      }
-    }
-  ],
+  "autocomplete_steps": [],
   "url_steps": [
     {
       "command": "load",
