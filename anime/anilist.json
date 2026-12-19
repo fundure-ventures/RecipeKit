@@ -1,0 +1,374 @@
+{
+  "recipe_shortcut": "anime_anilist",
+  "list_type": "anime",
+  "engine_version": 25,
+  "title": "AniList",
+  "description": "Search anime and retrieve details from AniList.",
+  "urls": [
+    "https://anilist.co/anime/"
+  ],
+  "headers": {
+    "Accept-Language": "en",
+    "User-Agent": "Listy RecipeKit"
+  },
+  "autocomplete_steps": [
+    {
+      "command": "api_request",
+      "url": "https://graphql.anilist.co",
+      "output": {
+        "name": "JSON"
+      },
+      "config": {
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"query\":\"query ($q:String!){Page(perPage:10){media(search:$q,type:ANIME,isAdult:false,sort:SEARCH_MATCH){title{english romaji} siteUrl coverImage{extraLarge} format startDate{year}}}}\",\"variables\":{\"q\":\"$INPUT\"}}"
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].title.romaji",
+      "output": {
+        "name": "ROMAJI$i",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].title.english",
+      "output": {
+        "name": "ENGLISH$i",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store",
+      "input": "$ENGLISH$i‖$ROMAJI$i",
+      "output": {
+        "name": "NAMES$i",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$NAMES$i",
+      "expression": "^(?!(?:null|<null>)‖)[^‖$][^‖]*|(?<=‖)(?!\\$).+|$",
+      "output": {
+        "name": "TITLE$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].siteUrl",
+      "output": {
+        "name": "URL$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].coverImage.extraLarge",
+      "output": {
+        "name": "COVER$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].format",
+      "output": {
+        "name": "FORMAT$i",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Page.media.[$i].startDate.year",
+      "output": {
+        "name": "YEAR$i",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store",
+      "input": "$FORMAT$i · $YEAR$i",
+      "output": {
+        "name": "LABEL$i",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$LABEL$i",
+      "expression": "^(?:[A-Z_]+(?: · [0-9]{4})?)?",
+      "output": {
+        "name": "SUBTITLE$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 10,
+          "step": 1
+        }
+      }
+    }
+  ],
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "(?<=^https://anilist\\.co/anime/)[1-9][0-9]{0,8}(?=[/?#]|$)|$",
+      "output": {
+        "name": "AID",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "api_request",
+      "url": "https://graphql.anilist.co",
+      "output": {
+        "name": "JSON"
+      },
+      "config": {
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"query\":\"{Media(id:$AID,type:ANIME,isAdult:false){siteUrl title{english romaji native} startDate{year} coverImage{extraLarge} episodes studios(isMain:true){nodes{name}} description(asHtml:false)}}\",\"variables\":{}}"
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.title.romaji",
+      "output": {
+        "name": "ROMAJI",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.title.english",
+      "output": {
+        "name": "ENGLISH",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$ENGLISH‖$ROMAJI",
+      "output": {
+        "name": "NAMES",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$NAMES",
+      "expression": "^(?!(?:null|<null>)‖)[^‖$][^‖]*|(?<=‖)(?!\\$).+|$",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.siteUrl",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.coverImage.extraLarge",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.title.native",
+      "output": {
+        "name": "ORIGINAL_TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.startDate.year",
+      "output": {
+        "name": "START_YEAR",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.episodes",
+      "output": {
+        "name": "COUNT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.description",
+      "output": {
+        "name": "SYNOPSIS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$START_YEAR",
+      "expression": "^[0-9]{4}$",
+      "output": {
+        "name": "DATE",
+        "type": "date",
+        "show": true,
+        "format": "YYYY"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$COUNT",
+      "expression": "^[1-9][0-9]*$",
+      "output": {
+        "name": "EPISODES",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$SYNOPSIS",
+      "expression": "^(?:(?!null$|<null>$)[^<]+)?",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.Media.studios.nodes.[0].name",
+      "output": {
+        "name": "PRODUCTION_COMPANIES",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}
