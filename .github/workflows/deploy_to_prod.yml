@@ -30,14 +30,4 @@ jobs:
             # Ejecutar el comando para leer las recetas
             docker exec listy_php php /var/www/bin/console recipe:readfolder
             
-            # One-time catalog migration. Keep the existing provider until both clients see AniList.
-            docker exec listy_php php /var/www/bin/console dbal:run-sql "
-              UPDATE recipe r
-              JOIN recipe_version v ON v.recipe_id = r.id
-              SET r.in_initial_listing = 1, r.updated_at = NOW(), v.updated_at = NOW()
-              WHERE r.shortcut = 'anime_anilist' AND r.uuid = '34113330' AND r.in_initial_listing = 0
-                AND r.available = 1 AND r.country IS NULL AND r.platform IS NULL
-                AND v.engine_version = 25 AND v.available = 1
-                AND JSON_LENGTH(v.autocomplete_steps) > 0 AND JSON_LENGTH(v.url_steps) > 0
-                AND v.urls LIKE '%anilist.co%'"
             echo "✅ Submódulo actualizado en producción al instante."
