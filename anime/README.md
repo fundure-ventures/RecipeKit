@@ -1,6 +1,8 @@
 # Anime search rollout
 
-`anime_anilist` requires engine 25. Search returns at most ten anime, excluding adult results. Suggestions and details prefer the English title and fall back to romaji. The native title is separate. The first main animation studio goes in `PRODUCTION_COMPANIES`, never in `AUTHOR`. Leave unknown episode counts empty. Do not copy a 100-point score into the five-star rating field.
+`anime_anilist` requires engine 25. Search returns at most ten anime, excluding adult results. Suggestions and details prefer the English title and fall back to romaji. The native title is separate. The first main animation studio goes in `PRODUCTION_COMPANIES`, never in `AUTHOR`. Leave unknown episode counts empty. The recipe converts AniList’s integer average score to `RATING` by dividing by 20. Engine 25 has no arithmetic command, so the hidden JSON lookup maps each valid score to its exact decimal value. Missing and out-of-range scores have no entry. Personal ratings are independent.
+
+Pass the search term in the user’s language. AniList matches localized aliases when available, even though its title fields only supply English, romaji and native text. The synopsis is not translated.
 
 Run `bun test anime/anilist.test.js` from the repository root. These tests contact AniList. The CLI can emit empty slots for fixed loops. Only rows with both title and URL are selectable.
 

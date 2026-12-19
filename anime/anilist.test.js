@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { RecipeEngine } from "../Engine/src/recipe.js";
+import definition from "./anilist.json";
 import { runEngine } from "../Engine/utils/test_utils.js";
 
 const recipe = "anime/anilist.json";
@@ -10,7 +12,28 @@ async function search(query) {
     return rows.filter(row => row.TITLE && row.URL);
 }
 
+test("converts every valid score to the five-star scale without inventing missing ratings", async () => {
+    const steps = definition.url_steps;
+    const start = steps.findIndex(step => step.locator === "data.Media.averageScore");
+    expect(start).toBeGreaterThan(0);
+    for (const score of [null, undefined, -1, 0, 101, ...Array.from({ length: 100 }, (_, i) => i + 1)]) {
+        const engine = new RecipeEngine();
+        engine.set("JSON", { data: { Media: { averageScore: score } } });
+        await engine.executeSteps(steps.slice(start));
+        if (score >= 1 && score <= 100) {
+            expect(Number(engine.get("RATING"))).toBe(score / 20);
+        } else {
+            expect(engine.get("RATING")).toBe("");
+        }
+    }
+});
+
 describe("AniList live", () => {
+    test("finds an anime by its Spanish release title", async () => {
+        const rows = await search("El viaje de Chihiro");
+        expect(rows.some(row => row.URL === "https://anilist.co/anime/199")).toBe(true);
+    }, 30000);
+
     test("returns ten selectable results for a large franchise", async () => {
         const rows = await search("Attack on Titan");
         expect(rows).toHaveLength(10);
@@ -40,6 +63,8 @@ describe("AniList live", () => {
         expect(item.ORIGINAL_TITLE).toBe("葬送のフリーレン");
         expect(item.DATE).toBe("2023");
         expect(item.EPISODES).toBe("28");
+        expect(Number(item.RATING)).toBeGreaterThan(0);
+        expect(Number(item.RATING)).toBeLessThanOrEqual(5);
         expect(item.DESCRIPTION.length).toBeGreaterThan(50);
         expect(item.COVER).toMatch(/^https:\/\//);
     }, 30000);
