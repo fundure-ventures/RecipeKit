@@ -1,9 +1,9 @@
 {
   "recipe_shortcut": "igdb_videogames",
   "list_type": "videogames",
-  "engine_version": 28,
+  "engine_version": 30,
   "title": "IGDB",
-  "description": "Save game artwork and credits from IGDB game pages",
+  "description": "Save IGDB games with platform logos, rating, genres, modes, studios, publishers and release date",
   "urls": [
     "https://www.igdb.com/games/",
     "https://igdb.com/games/"
@@ -130,9 +130,132 @@
     {
       "command": "json_store_text",
       "input": "$JSON_LD",
+      "locator": "gamePlatform.*.name",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "aggregateRating.ratingValue",
+      "output": {
+        "name": "SCORE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "aggregateRating.bestRating",
+      "output": {
+        "name": "MAXIMUM",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$MAXIMUM‖$SCORE",
+      "output": {
+        "name": "RATING_INPUT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$RATING_INPUT",
+      "expression": "^(?:10(?:\\.0+)?)?‖(10(?:\\.0+)?|[1-9](?:\\.\\d+)?)$|$",
+      "output": {
+        "name": "RATING",
+        "type": "float",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "genre.*",
+      "output": {
+        "name": "GENRE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "playMode.*",
+      "config": {
+        "parameters": {
+          "values": "Single-player|SinglePlayer|http://schema.org/SinglePlayer|https://schema.org/SinglePlayer, Multiplayer|MultiPlayer|http://schema.org/MultiPlayer|https://schema.org/MultiPlayer, Co-op|CoOp|http://schema.org/CoOp|https://schema.org/CoOp, Split-screen|SplitScreen|http://schema.org/SplitScreen|https://schema.org/SplitScreen, Massively multiplayer|MassivelyMultiplayer|http://schema.org/MassivelyMultiplayer|https://schema.org/MassivelyMultiplayer"
+        }
+      },
+      "output": {
+        "name": "GAME_MODES",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "author.*.name",
+      "output": {
+        "name": "GAME_DEVELOPERS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "publisher.*.name",
+      "output": {
+        "name": "PUBLISHERS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
       "locator": "publisher.name",
       "output": {
+        "name": "PUBLISHER",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$PUBLISHERS‖$PUBLISHER",
+      "output": {
+        "name": "COMPANIES",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$COMPANIES",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
         "name": "PRODUCTION_COMPANIES",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "director.*.name",
+      "output": {
+        "name": "AUTHOR",
         "type": "string",
         "show": true
       }
@@ -145,6 +268,16 @@
         "name": "RELEASE",
         "type": "string",
         "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE",
+      "expression": "^([1-9]\\d{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))(?:T.*)?$|$",
+      "output": {
+        "name": "RELEASE_DATE",
+        "type": "date",
+        "show": true
       }
     },
     {
