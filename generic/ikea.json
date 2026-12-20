@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "ikea_generic",
   "list_type": "generic",
-  "engine_version": 25,
+  "engine_version": 29,
   "title": "IKEA",
   "description": "Save IKEA product details with the price displayed by the shared storefront",
   "urls": [
@@ -120,7 +120,7 @@
     },
     {
       "command": "store_text",
-      "locator": ".pipf-product-identifier__value",
+      "locator": ".pipf-overview-summary .pipf-product-identifier__value",
       "output": {
         "name": "NUMBERS",
         "type": "string",
@@ -139,7 +139,7 @@
     },
     {
       "command": "store_text",
-      "locator": ".pipcom-price-module__current-price > [aria-hidden='true']",
+      "locator": ".pipf-price-package .pipcom-price-module__current-price > [aria-hidden='true']",
       "output": {
         "name": "DISPLAY",
         "type": "string",
@@ -148,7 +148,7 @@
     },
     {
       "command": "store_text",
-      "locator": ".pipcom-price-module__current-price .pipcom-price__sr-text",
+      "locator": ".pipf-price-package .pipcom-price-module__current-price .pipcom-price__sr-text",
       "output": {
         "name": "SPOKEN",
         "type": "string",
