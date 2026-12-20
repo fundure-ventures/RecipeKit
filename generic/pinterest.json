@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "pinterest_generic",
   "list_type": "generic",
-  "engine_version": 25,
+  "engine_version": 28,
   "title": "Pinterest",
   "description": "Save shared Pins with attribution and artwork",
   "urls": [
