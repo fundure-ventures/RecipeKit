@@ -1,3 +1,4 @@
+import { publicPost } from './tiktok.js';
 import { jsonText } from './jsonText.js';
 import { Log } from './logger.js';
 import _ from 'lodash';
@@ -238,6 +239,11 @@ export class StepExecutor {
       if (!element) {
         Log.debug(`executeStoreTextStep: No elements found for locator: ${step.locator}`);
         return '';
+      }
+
+      if (step.output?.name === 'TIKTOK_POST' && step.output.show === false &&
+          locator === "script#__UNIVERSAL_DATA_FOR_REHYDRATION__[type='application/json']") {
+        return publicPost(await element.evaluate(el => el.textContent), this.RecipeEngine.get('RESOLVED'));
       }
 
       // Preserve word boundaries between adjacent paragraphs, as SwiftSoup's text() does.

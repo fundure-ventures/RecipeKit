@@ -1,8 +1,11 @@
 import _ from 'lodash';
 
-// Engine 27. Only wildcard locators project lists.
+// One wildcard projects an object field (27) or the strings in an array (30).
 export function jsonText(input, locator, parameters = {}) {
-  const [path, field] = locator.split('.*.');
+  const parts = locator.split('.');
+  const wildcard = parts.indexOf('*');
+  if (wildcard === 0 || wildcard !== parts.lastIndexOf('*')) return '';
+  const path = wildcard < 0 ? locator : parts.slice(0, wildcard).join('.');
   const value = _.get(input, path);
   if (parameters.format === 'isoDate') {
     const { year, month, day } = value ?? {};
@@ -10,8 +13,10 @@ export function jsonText(input, locator, parameters = {}) {
         month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) return '';
     return [year, month, day].map(n => String(n).padStart(2, '0')).join('-');
   }
-  if (!field) return value;
+  if (wildcard < 0) return value;
   if (!Array.isArray(value)) return '';
+  const field = parts.slice(wildcard + 1).join('.');
+  if (!field && wildcard !== parts.length - 1) return '';
 
   const names = new Map();
   for (const group of parameters.values?.split(',') ?? []) {
@@ -20,7 +25,7 @@ export function jsonText(input, locator, parameters = {}) {
   }
   const result = new Set();
   for (const item of value) {
-    const raw = _.get(item, field);
+    const raw = field ? _.get(item, field) : item;
     if (typeof raw !== 'string') continue;
     const key = raw.trim();
     const text = parameters.values == null ? key : names.get(key.toLowerCase());

@@ -276,6 +276,8 @@ Extracts a value from a JSON object using lodash path syntax.
 - `input` (required): Variable reference containing JSON object, always with a leading `$`
 - `locator` (required): Lodash path (e.g., "data.items[0].name")
 
+Use at most one wildcard. For an array of objects, select a field such as `publisher.*.name` (minimum engine 27). For an array of strings, end the locator with `.*`, as in `genre.*` or `playMode.*` (minimum engine 30). Both forms trim strings, skip blank and non-string values and join distinct entries in source order. Use `config.parameters.values` to restrict the list to exact, case-insensitive matches. Separate display names by commas and attach aliases with `|`, for example `Single-player|http://schema.org/SinglePlayer, Multiplayer|http://schema.org/MultiPlayer`. Set `engine_version` to the lowest version supporting all steps and native behavior.
+
 ### `json_count` - Count elements in a JSON array
 Returns the number of elements in an array at the given path. Use this instead of `json_store_text` with a path ending in `.length`, so clients (iOS, Android, etc.) can implement it without evaluating JavaScript.
 
@@ -387,7 +389,7 @@ meta[name="description"]
 {
   "recipe_shortcut": "example_com_movies",
   "list_type": "movies",
-  "engine_version": 20,
+  "engine_version": 30,
   "title": "Example.com Movies",
   "description": "Search movies on example.com",
   "urls": ["https://example.com"],

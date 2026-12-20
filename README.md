@@ -19,12 +19,13 @@ This repository contains **recipes**—JSON configuration files that enable List
 
 1. [Quick Start](#quick-start)
 2. [Recipe Structure](#recipe-structure)
-3. [Commands Reference](#commands-reference)
-4. [Output Fields](#output-fields)
-5. [Content Types](#content-types)
-6. [Variables & Loops](#variables--loops)
-7. [Engine Usage](#engine-usage)
-8. [Contributing](#contributing)
+3. [Engine Compatibility](#engine-compatibility)
+4. [Commands Reference](#commands-reference)
+5. [Output Fields](#output-fields)
+6. [Content Types](#content-types)
+7. [Variables & Loops](#variables--loops)
+8. [Engine Usage](#engine-usage)
+9. [Contributing](#contributing)
 
 ---
 
@@ -66,7 +67,7 @@ A recipe is a JSON file with these properties:
 {
   "recipe_shortcut": "imdb_movies",
   "list_type": "movies",
-  "engine_version": 20,
+  "engine_version": 25,
   "title": "IMDB Movies",
   "description": "Extract movie information from IMDB",
   "urls": [
@@ -88,7 +89,7 @@ A recipe is a JSON file with these properties:
 |----------|------|----------|-------------|
 | `recipe_shortcut` | string | Yes | Unique identifier (e.g., `imdb_movies`) |
 | `list_type` | string | Yes | Content category (see [Content Types](#content-types)) |
-| `engine_version` | integer | Yes | Minimum engine version required (current: 20) |
+| `engine_version` | integer | Yes | [Lowest compatible engine version](#engine-compatibility) |
 | `title` | string | Yes | Human-readable recipe name |
 | `description` | string | Yes | Brief description of what the recipe does |
 | `urls` | string[] | Yes | URL patterns this recipe can handle |
@@ -99,6 +100,100 @@ A recipe is a JSON file with these properties:
 | `regions_available` | string[] | No | Supported region codes |
 | `language_default` | string | No | Fallback language |
 | `region_default` | string | No | Fallback region |
+
+---
+
+## Engine compatibility
+
+**If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
+
+### Engine 30 and IGDB string lists
+
+[IGDB game pages](https://github.com/fundure-ventures/RecipeKit/pull/68) describe platforms and companies as objects, but `genre` and `playMode` contain plain strings. Engine 27 can read a field from each object with `gamePlatform.*.name`. Engine 28 adds hidden JSON-LD capture. Clients through 29 cannot reliably turn a string array into a display list. The expanded IGDB recipe therefore requires `"engine_version": 30`.
+
+Load the game page once. Capture the `VideoGame` script in hidden `JSON_LD` using the [engine 28 script steps](#implementing-the-engine-28-script-steps). End a `json_store_text` locator with `.*` to select the strings in an array. For example, `[" Puzzle ", "Adventure", "Puzzle"]` becomes `Puzzle, Adventure`. Map provider identifiers to the game modes Listy recognizes through `config.parameters.values`.
+
+```json
+[
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "genre.*",
+    "output": { "name": "GENRE", "type": "string", "show": true }
+  },
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "playMode.*",
+    "config": {
+      "parameters": {
+        "values": "Single-player|http://schema.org/SinglePlayer|https://schema.org/SinglePlayer, Multiplayer|http://schema.org/MultiPlayer|https://schema.org/MultiPlayer, Co-op|http://schema.org/CoOp|https://schema.org/CoOp"
+      }
+    },
+    "output": { "name": "GAME_MODES", "type": "string", "show": true }
+  }
+]
+```
+
+| IGDB locator | Listy field | Purpose |
+| --- | --- | --- |
+| `gamePlatform.*.name` | `TAGS` | Supply distinct platform names for the existing platform icons. |
+| `author.*.name` | `GAME_DEVELOPERS` | Keep developer studios in a private field. The director credit belongs to people. |
+| `publisher.*.name` | `PRODUCTION_COMPANIES` | Keep publishers separate from developers. |
+| `aggregateRating.ratingValue` | `RATING` | Use IGDB’s ten-point score when available. |
+| `datePublished` | `RELEASE_DATE` | Use the game’s ISO release date. |
+
+**Rollout.** Integrate the [engine 29 changes](https://github.com/fundure-ventures/RecipeKit/pull/71) first. Implement the terminal wildcard in RecipeCore and [RecipeKit](Engine/src/jsonText.js), then raise `RecipeRepository.engineVersion` from 29 to 30. Verify both array forms and missing fields on device. Publish the expanded IGDB revision after the supporting clients ship. Clients on 29 or earlier retain an eligible previous revision or use the normal fallback. Keep other recipes at their own minimums.
+
+### Engine 29 and private IKEA galleries
+
+The [IKEA recipe](https://github.com/fundure-ventures/RecipeKit/pull/67) keeps `"list_type": "generic"` and requires `"engine_version": 29`. An IKEA product page can include photos and prices for accessories alongside the selected article. Engine 29 lets Recipe Intelligence recognize the selected product and attach its photos to the local detail. The recipe uses existing commands and returns one `COVER`. The additional photos stay out of recipe results, saved attributes and shared payloads.
+
+1. **Load once.** Read the article number from the product overview and the displayed price from the main price module. Exclude package numbers, previous prices and suggested products. Reuse the loaded document for analysis.
+2. **Verify the product.** For an eligible local `ikea_generic` link, require the requested, final and canonical IKEA URLs to identify the same regional storefront and article. Match the article number to the SKU and URL of a single JSON-LD `Product`. A breadcrumb can coexist with that product.
+3. **Verify the photos.** Match `Product.image` entries against the visible thumbnail strip and check the first photo against `COVER`. Keep 2–24 distinct HTTPS photo URLs in the product's declared order in the private analysis cache. If identity or ownership is ambiguous, show the ordinary cover. A gallery refresh leaves the saved price and its capture date intact.
+4. **Release the client first.** Start with the engine 28 implementation from RecipeCore PR #6. Add the checks above, then raise `RecipeRepository.engineVersion` from 28 to 29. Verify the gallery, the single-cover fallback and selection on both versions before publishing the IKEA revision. Keep other recipes at their own minimums.
+
+### What changes in engine 28
+
+Older iOS engines read visible text with `store_text`. Script elements store their contents separately, so a recipe can appear to work in a browser while silently losing credits, artwork or other fields on the device. Engine 28 adds two hidden outputs.
+
+| Minimum | Recipes | Required behavior |
+| --- | --- | --- |
+| 28 | Netflix movies and TV, Pinterest, Letterboxd | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
+| 28 | TikTok | Project only the matching public post's caption and trusted cover into `TIKTOK_POST`. |
+| 25 | YouTube Music songs and albums, MyAnimeList anime and manga, Discogs | Existing commands suffice. Keep the existing minimum. |
+
+Google link resolution happens before recipe selection. It shares the engine 28 release and reuses the destination recipe's minimum. It requires no Google recipe.
+
+### Implementing the engine 28 script steps
+
+Set `"engine_version": 28` at the recipe root. After `load`, read the first matching script as data and expose only a selected field. For example, a page with an `author.name` property can use these steps in `url_steps`.
+
+```json
+[
+  {
+    "command": "store_text",
+    "locator": "script[type='application/ld+json']",
+    "output": { "name": "JSON_LD", "type": "string", "show": false }
+  },
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "author.name",
+    "output": { "name": "AUTHOR", "type": "string", "show": true }
+  }
+]
+```
+
+For [TikTok](generic/tiktok.json), run `store_url` into hidden `RESOLVED` first. Use hidden `store_text` with output `TIKTOK_POST` and locator `script#__UNIVERSAL_DATA_FOR_REHYDRATION__[type='application/json']`. Read `caption` and `cover` from `$TIKTOK_POST` with `json_store_text`. Provide normal page metadata as a fallback when a value is missing.
+
+### Implementing and releasing a new engine version
+
+1. **Implement the behavior first.** For 28, read one JSON-LD script data node, preserving normal visible text behavior. For TikTok, bound the input to 2 MB, match the resolved HTTPS post ID, require a public post and keep only a short caption and an approved HTTPS cover. Follow the [projection rules](Engine/src/tiktok.js). Discard raw hydration data, profiles and playback URLs. Exclude both hidden intermediates from client results and command logs.
+2. **Advertise support per client.** On iOS, increment `RecipeRepository.engineVersion` together with the implementation. Domain, default and change requests use this value. After an upgrade, omit the previous sync timestamp and save the new version on successful sync. Other clients, including Android, keep their current value until they implement and test the full behavior.
+3. **Update RecipeKit.** Align [Engine/package.json](Engine/package.json) and its lockfile with the new version. The generator uses that value for new drafts. Review each recipe's minimum before publishing. Keep compatible recipes on their existing minimum. Include the required behavior, fallback and rollout order in each PR.
+4. **Verify before publishing.** Run `bun test Engine/tests/` and the affected recipe fixtures, then check a real URL in Listy Dev. Check catalog selection with both the previous and new client versions. Merging to `main` triggers catalog deployment. Publish dependent recipes after the matching client is ready and retain earlier compatible revisions.
 
 ---
 
@@ -182,7 +277,7 @@ Saves a text value, with variable substitution.
 
 #### `store_text` - Extract Text from Element
 
-Extracts the text content from a DOM element.
+Extracts the text content from a DOM element. For hidden JSON-LD or TikTok script data, follow the [engine 28 contract](#engine-compatibility).
 
 ```json
 {
@@ -274,7 +369,7 @@ For `json_store_text`, `input` must be a variable reference with a leading `$`, 
 - `array.[0]` - Access array index (0-based)
 - `results.[$i].name` - Use loop variable for index
 
-Engine 27 supports one array wildcard in a `json_store_text` locator. For example, `data.title.genres.genres.*.text` joins distinct strings in source order with a comma and space, trimming whitespace and skipping missing or blank values. Scalar locators keep their existing behavior.
+Use at most one array wildcard per locator. Engine 27 reads a field from each object with `data.title.genres.genres.*.text`. [Engine 30](#engine-30-and-igdb-string-lists) also accepts a terminal wildcard such as `genre.*` for arrays of strings. Both forms trim strings, skip non-string and blank entries, then join distinct values in source order with a comma and space. Missing arrays return empty text. Locators without a wildcard retain their existing behavior.
 
 Two optional strings are available in `config.parameters`.
 
@@ -622,7 +717,7 @@ DEFAULT_USER_AGENT=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 
 - [ ] `recipe_shortcut` is unique and descriptive
 - [ ] `list_type` matches the folder name
-- [ ] `engine_version` is set to current (20)
+- [ ] `engine_version` matches the [minimum required by the steps and native behavior](#engine-compatibility)
 - [ ] `urls` array contains all URL patterns
 - [ ] `autocomplete_steps` returns `TITLE$i` and `URL$i` (required)
 - [ ] `url_steps` sets `show: true` on fields to display
