@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "tiktok_generic",
   "list_type": "generic",
-  "engine_version": 25,
+  "engine_version": 28,
   "title": "TikTok",
   "description": "Preview public TikTok videos and photos from direct and shared links",
   "urls": [
