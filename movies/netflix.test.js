@@ -43,6 +43,7 @@ test('extracts movies metadata from netflix links', async () => {
         </ul>
         </div>
         <script type="application/ld+json">{"directors":[{"name":"Director"}]}</script>`);
+    expect(result).toMatchObject({ URL: url, TAGS: "Netflix" });
     expect(result).toMatchObject({"TITLE": "Arrival", "DATE": "2016", "GENRE": "Drama", "AUTHOR": "Director"});
 });
 
@@ -59,6 +60,7 @@ test('extracts tv shows metadata from netflix links', async () => {
         <span>Creators:</span>
         <span>David and Marta</span>
         </div>`);
+    expect(result).toMatchObject({ URL: url, TAGS: "Netflix" });
     expect(result).toMatchObject({"TITLE": "Friends", "AUTHOR": "David and Marta"});
 });
 

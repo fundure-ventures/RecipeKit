@@ -74,6 +74,15 @@
       }
     },
     {
+      "command": "store",
+      "input": "Netflix",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
       "command": "store_text",
       "locator": "h1",
       "output": {
