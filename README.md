@@ -19,12 +19,13 @@ This repository contains **recipes**—JSON configuration files that enable List
 
 1. [Quick Start](#quick-start)
 2. [Recipe Structure](#recipe-structure)
-3. [Commands Reference](#commands-reference)
-4. [Output Fields](#output-fields)
-5. [Content Types](#content-types)
-6. [Variables & Loops](#variables--loops)
-7. [Engine Usage](#engine-usage)
-8. [Contributing](#contributing)
+3. [Engine Compatibility](#engine-compatibility)
+4. [Commands Reference](#commands-reference)
+5. [Output Fields](#output-fields)
+6. [Content Types](#content-types)
+7. [Variables & Loops](#variables--loops)
+8. [Engine Usage](#engine-usage)
+9. [Contributing](#contributing)
 
 ---
 
@@ -66,7 +67,7 @@ A recipe is a JSON file with these properties:
 {
   "recipe_shortcut": "imdb_movies",
   "list_type": "movies",
-  "engine_version": 20,
+  "engine_version": 25,
   "title": "IMDB Movies",
   "description": "Extract movie information from IMDB",
   "urls": [
@@ -88,7 +89,7 @@ A recipe is a JSON file with these properties:
 |----------|------|----------|-------------|
 | `recipe_shortcut` | string | Yes | Unique identifier (e.g., `imdb_movies`) |
 | `list_type` | string | Yes | Content category (see [Content Types](#content-types)) |
-| `engine_version` | integer | Yes | Minimum engine version required (current: 20) |
+| `engine_version` | integer | Yes | [Lowest compatible engine version](#engine-compatibility) |
 | `title` | string | Yes | Human-readable recipe name |
 | `description` | string | Yes | Brief description of what the recipe does |
 | `urls` | string[] | Yes | URL patterns this recipe can handle |
@@ -99,6 +100,53 @@ A recipe is a JSON file with these properties:
 | `regions_available` | string[] | No | Supported region codes |
 | `language_default` | string | No | Fallback language |
 | `region_default` | string | No | Fallback region |
+
+---
+
+## Engine compatibility
+
+**If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Each recipe declares the lowest version that can run all its steps in `engine_version`. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 27 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
+
+### What changes in engine 28
+
+Older iOS engines read visible text with `store_text`. Script elements store their contents separately, so a recipe can appear to work in a browser while silently losing credits, artwork or other fields on the device. Engine 28 adds two hidden outputs.
+
+| Minimum | Recipes | Required behavior |
+| --- | --- | --- |
+| 28 | Netflix movies and TV, Pinterest, Letterboxd, IGDB | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
+| 28 | TikTok | Project only the matching public post's caption and trusted cover into `TIKTOK_POST`. |
+| 25 | YouTube Music songs and albums, MyAnimeList anime and manga, IKEA, Discogs | Existing commands suffice. Keep the existing minimum. |
+
+Google link resolution happens before recipe selection. It shares the engine 28 release and reuses the destination recipe's minimum. It requires no Google recipe.
+
+### Implementing the new steps
+
+Set `"engine_version": 28` at the recipe root. After `load`, read the first matching script as data and expose only a selected field. For example, a page with an `author.name` property can use these steps in `url_steps`.
+
+```json
+[
+  {
+    "command": "store_text",
+    "locator": "script[type='application/ld+json']",
+    "output": { "name": "JSON_LD", "type": "string", "show": false }
+  },
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "author.name",
+    "output": { "name": "AUTHOR", "type": "string", "show": true }
+  }
+]
+```
+
+For [TikTok](generic/tiktok.json), run `store_url` into hidden `RESOLVED` first. Use hidden `store_text` with output `TIKTOK_POST` and locator `script#__UNIVERSAL_DATA_FOR_REHYDRATION__[type='application/json']`. Read `caption` and `cover` from `$TIKTOK_POST` with `json_store_text`. Provide normal page metadata as a fallback when a value is missing.
+
+### Implementing and releasing a new engine version
+
+1. **Implement the behavior first.** For 28, read one JSON-LD script data node, preserving normal visible text behavior. For TikTok, bound the input to 2 MB, match the resolved HTTPS post ID, require a public post and keep only a short caption and an approved HTTPS cover. Follow the [projection rules](Engine/src/tiktok.js). Discard raw hydration data, profiles and playback URLs. Exclude both hidden intermediates from client results and command logs.
+2. **Advertise support per client.** On iOS, increment `RecipeRepository.engineVersion` together with the implementation. Domain, default and change requests use this value. After an upgrade, omit the previous sync timestamp and save the new version on successful sync. Other clients, including Android, keep their current value until they implement and test the full behavior.
+3. **Update RecipeKit.** Align [Engine/package.json](Engine/package.json) and its lockfile with the new version. The generator uses that value for new drafts. Review each recipe's minimum before publishing. Keep compatible recipes on their existing minimum. Include the required behavior, fallback and rollout order in each PR.
+4. **Verify before publishing.** Run `bun test Engine/tests/` and the affected recipe fixtures, then check a real URL in Listy Dev. Check catalog selection with both the previous and new client versions. Merging to `main` triggers catalog deployment. Publish dependent recipes after the matching client is ready and retain earlier compatible revisions.
 
 ---
 
@@ -182,7 +230,7 @@ Saves a text value, with variable substitution.
 
 #### `store_text` - Extract Text from Element
 
-Extracts the text content from a DOM element.
+Extracts the text content from a DOM element. For hidden JSON-LD or TikTok script data, follow the [engine 28 contract](#engine-compatibility).
 
 ```json
 {
@@ -622,7 +670,7 @@ DEFAULT_USER_AGENT=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 
 - [ ] `recipe_shortcut` is unique and descriptive
 - [ ] `list_type` matches the folder name
-- [ ] `engine_version` is set to current (20)
+- [ ] `engine_version` matches the [minimum required by every step](#engine-compatibility)
 - [ ] `urls` array contains all URL patterns
 - [ ] `autocomplete_steps` returns `TITLE$i` and `URL$i` (required)
 - [ ] `url_steps` sets `show: true` on fields to display
