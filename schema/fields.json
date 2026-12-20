@@ -43,6 +43,7 @@
 
     "GENRE":            { "type": "string",  "role": "attribute_label" },
     "PRODUCTION_COMPANIES": { "type": "string", "role": "attribute_label" },
+    "GAME_DEVELOPERS":      { "type": "string", "role": "attribute_label" },
     "GAME_MODES":       { "type": "string",  "role": "attribute_label" },
     "RELEASE_DATE":     { "type": "date",    "role": "attribute_label" },
     "DURATION":         { "type": "string",  "role": "slide_badge" },
