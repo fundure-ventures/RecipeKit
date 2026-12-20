@@ -1,0 +1,182 @@
+{
+  "recipe_shortcut": "pinterest_generic",
+  "list_type": "generic",
+  "engine_version": 25,
+  "title": "Pinterest",
+  "description": "Save shared Pins with attribution and artwork",
+  "urls": [
+    "https://pin.it/",
+    "https://www.pinterest.com/pin/",
+    "https://pinterest.com/pin/",
+    "https://es.pinterest.com/pin/",
+    "https://fr.pinterest.com/pin/",
+    "https://de.pinterest.com/pin/",
+    "https://it.pinterest.com/pin/",
+    "https://uk.pinterest.com/pin/",
+    "https://br.pinterest.com/pin/",
+    "https://www.pinterest.es/pin/",
+    "https://www.pinterest.fr/pin/",
+    "https://www.pinterest.de/pin/",
+    "https://www.pinterest.co.uk/pin/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {
+        "name": "HEADER",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$HEADER",
+      "expression": "^[^|]+?(?=\\s+\\||$)|$",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "script[type='application/ld+json']",
+      "output": {
+        "name": "JSON_LD",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "image",
+      "output": {
+        "name": "IMAGE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$IMAGE",
+      "expression": "^https://i\\.pinimg\\.com/originals/[^\\s]+$|$",
+      "output": {
+        "name": "ORIGINAL",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image'][content^='https://i.pinimg.com/']",
+      "attribute_name": "content",
+      "output": {
+        "name": "PREVIEW",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$ORIGINAL‖$PREVIEW",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "author.name",
+      "output": {
+        "name": "NAME",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='pinterestapp:pinner']",
+      "attribute_name": "content",
+      "output": {
+        "name": "PINNER",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$PINNER",
+      "expression": "pinterest\\.[^/]+/([\\w.-]+)/?$|$",
+      "output": {
+        "name": "HANDLE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$NAME‖$HANDLE",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}
