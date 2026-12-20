@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "igdb_videogames",
   "list_type": "videogames",
-  "engine_version": 25,
+  "engine_version": 28,
   "title": "IGDB",
   "description": "Save game artwork and credits from IGDB game pages",
   "urls": [
