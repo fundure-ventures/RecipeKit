@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "youtubemusic_songs",
   "list_type": "songs",
-  "engine_version": 25,
+  "engine_version": 31,
   "title": "YouTube Music Songs",
   "description": "Save shared YouTube Music songs with cover art and artist credits",
   "urls": [

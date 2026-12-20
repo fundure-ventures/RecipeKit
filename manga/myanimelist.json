@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "myanimelist_manga",
   "list_type": "manga",
-  "engine_version": 25,
+  "engine_version": 31,
   "title": "MyAnimeList Manga",
   "description": "Save MyAnimeList manga details without changing search providers",
   "urls": [

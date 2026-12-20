@@ -107,6 +107,21 @@ A recipe is a JSON file with these properties:
 
 **If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
 
+### Engine 31 and shared domains
+
+When a link has no local match, a lookup by domain alone can return the wrong recipe. For example, the server can return an album recipe for a song. Engine 31 lets RecipeCore choose from every eligible recipe for the domain before executing any steps. This change affects selection even when the commands themselves work on earlier engines.
+
+| Shared domain | How the client chooses |
+| --- | --- |
+| `music.youtube.com` | Match [songs](songs/youtubemusic.json) by `/watch?v=` and [albums](albums/youtubemusic.json) by `/playlist?list=olak5uy`. |
+| `myanimelist.net` | Match [anime](anime/myanimelist.json) by `/anime/` and [manga](manga/myanimelist.json) by `/manga/` followed by a numeric ID. |
+| `www.netflix.com` | [Movies](movies/netflix.json) and [TV shows](tv_shows/netflix.json) share title URLs. Prefer the destination list type. The URL alone cannot identify a series. |
+
+1. **Declare the pair together.** Give each recipe its own `recipe_shortcut` and `list_type`, and list lowercased URL prefixes in `urls`. Both recipes in each pair above require `"engine_version": 31`. Publishing even one member to older clients could send every link on that domain to the same topic.
+2. **Request all candidates.** On a local miss, call `GET /v0/recipe-by-domain?domain=music.youtube.com&engine_version=31&locale=en-US&include_all=1`. Cache the ordered `recipes` array. Use the single `recipe` if the server omits the array. Send only the domain as the lookup key and keep the full URL on the device.
+3. **Choose locally.** Keep candidates whose prefixes match the lowercased URL. Prefer a match with the requested `list_type`, otherwise take the first matching recipe in server order. Use the ordinary fallback for unsupported links.
+4. **Verify the rollout.** Advertise `RecipeRepository.engineVersion = 31` with the API and RecipeCore selection changes. Test each pair on a cold lookup and again with cached candidates. Check that engine 30 excludes these six recipes and engine 31 returns both candidates for each domain. Other recipes retain their individual minimums.
+
 ### Engine 30 and IGDB string lists
 
 [IGDB game pages](https://github.com/fundure-ventures/RecipeKit/pull/68) describe platforms and companies as objects, but `genre` and `playMode` contain plain strings. Engine 27 can read a field from each object with `gamePlatform.*.name`. Engine 28 adds hidden JSON-LD capture. Clients through 29 cannot reliably turn a string array into a display list. The expanded IGDB recipe therefore requires `"engine_version": 30`.
@@ -160,15 +175,15 @@ Older iOS engines read visible text with `store_text`. Script elements store the
 
 | Minimum | Recipes | Required behavior |
 | --- | --- | --- |
-| 28 | Netflix movies and TV, Pinterest, Letterboxd | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
+| 28 | Pinterest, Letterboxd | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
 | 28 | TikTok | Project only the matching public post's caption and trusted cover into `TIKTOK_POST`. |
-| 25 | YouTube Music songs and albums, MyAnimeList anime and manga, Discogs | Existing commands suffice. Keep the existing minimum. |
+| 25 | Discogs | Existing commands suffice. Keep the existing minimum. |
 
 Google link resolution happens before recipe selection. It shares the engine 28 release and reuses the destination recipe's minimum. It requires no Google recipe.
 
 ### Implementing the engine 28 script steps
 
-Set `"engine_version": 28` at the recipe root. After `load`, read the first matching script as data and expose only a selected field. For example, a page with an `author.name` property can use these steps in `url_steps`.
+Set `"engine_version": 28` at the recipe root unless another requirement raises the minimum. After `load`, read the first matching script as data and expose only a selected field. For example, a page with an `author.name` property can use these steps in `url_steps`.
 
 ```json
 [
@@ -540,7 +555,7 @@ For content-specific fields (wines, recipes, restaurants, etc.), refer to `schem
 
 When every title URL in a recipe belongs to one streaming service, store `$INPUT` as `URL` and the service name as `TAGS`. Use `store` with `type: "string"` and `show: true` for both fields. Listy uses the name for the platform logo and the validated URL to open that title. For catalogs that list multiple providers, read the offers for each title instead.
 
-The Netflix [movie](movies/netflix.json) and [TV show](tv_shows/netflix.json) recipes both store the literal `Netflix`. They still require engine 28 for JSON-LD credits. The platform uses existing commands and fields. Run `bun test movies/netflix.test.js` to check both recipes.
+The Netflix [movie](movies/netflix.json) and [TV show](tv_shows/netflix.json) recipes both store the literal `Netflix`. They use engine 28 for JSON-LD credits and require [engine 31 for shared domain selection](#engine-31-and-shared-domains). The platform uses existing commands and fields. Run `bun test movies/netflix.test.js` to check both recipes.
 
 ### Apple Music tracks
 

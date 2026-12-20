@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "youtubemusic_albums",
   "list_type": "albums",
-  "engine_version": 25,
+  "engine_version": 31,
   "title": "YouTube Music Albums",
   "description": "Save shared YouTube Music albums with cover art and artist credits",
   "urls": [

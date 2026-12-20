@@ -7,11 +7,31 @@ import lock from '../package-lock.json';
 const root = resolve(import.meta.dir, '../..');
 const scriptOutputs = new Set(['JSON_LD', 'TIKTOK_POST']);
 
-test('the generator and lockfile agree on an engine with JSON string lists', () => {
+test('the generator and lockfile agree on an engine with multi-recipe domain selection', () => {
     expect(Number.isSafeInteger(Number(engine.version))).toBe(true);
-    expect(Number(engine.version)).toBeGreaterThanOrEqual(30);
+    expect(Number(engine.version)).toBeGreaterThanOrEqual(31);
     expect(lock.version).toBe(engine.version);
     expect(lock.packages[''].version).toBe(engine.version);
+});
+
+test.each([
+    ['youtubemusic', 'songs', 'albums'],
+    ['myanimelist', 'anime', 'manga'],
+    ['netflix', 'movies', 'tv_shows'],
+])('%s requires engine 31 for both topics on a cold domain lookup', async (provider, first, second) => {
+    const [a, b] = await Promise.all([first, second].map(async topic => {
+        const recipe = await Bun.file(resolve(root, topic, provider + '.json')).json();
+        expect(recipe.engine_version).toBe(31);
+        expect(recipe.list_type).toBe(topic);
+        expect(recipe.urls.length).toBeGreaterThan(0);
+        return recipe.urls;
+    }));
+    if (provider === 'netflix') {
+        // Only the destination topic distinguishes these title URLs.
+        expect(a).toEqual(b);
+    } else {
+        expect(a.some(x => b.some(y => x.startsWith(y) || y.startsWith(x)))).toBe(false);
+    }
 });
 
 test('recipe minimums cover string lists, native product galleries and hidden script metadata', async () => {

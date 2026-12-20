@@ -21,7 +21,7 @@ afterAll(async () => {
 });
 
 async function extract(recipe, url, html) {
-    expect(recipe.engine_version).toBe(28);
+    expect(recipe.engine_version).toBe(31);
     expect(recipe.autocomplete_steps).toBeNull();
     expect(recipe.urls.some(prefix => url.toLowerCase().startsWith(prefix))).toBe(true);
     expect(validateRecipeFields(recipe, 'url_steps').size).toBe(0);

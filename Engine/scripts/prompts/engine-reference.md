@@ -385,11 +385,13 @@ meta[name="description"]
 
 ## Recipe Structure
 
+For a new provider that needs multiple recipes from a single domain lookup, use engine 31 or later for every member of the group. Declare precise lowercased URL prefixes in `urls` and the destination topic in `list_type`. See [engine 31 and shared domains](../../../README.md#engine-31-and-shared-domains).
+
 ```json
 {
   "recipe_shortcut": "example_com_movies",
   "list_type": "movies",
-  "engine_version": 30,
+  "engine_version": 31,
   "title": "Example.com Movies",
   "description": "Search movies on example.com",
   "urls": ["https://example.com"],

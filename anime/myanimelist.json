@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "myanimelist_anime",
   "list_type": "anime",
-  "engine_version": 25,
+  "engine_version": 31,
   "title": "MyAnimeList Anime",
   "description": "Save MyAnimeList anime details without changing search providers",
   "urls": [

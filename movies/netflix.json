@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "netflix_movies",
   "list_type": "movies",
-  "engine_version": 28,
+  "engine_version": 31,
   "title": "Netflix Movies",
   "description": "Save Netflix title details in Movies lists",
   "urls": [
