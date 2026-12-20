@@ -107,6 +107,44 @@ A recipe is a JSON file with these properties:
 
 **If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
 
+### Engine 30 and IGDB string lists
+
+[IGDB game pages](https://github.com/fundure-ventures/RecipeKit/pull/68) describe platforms and companies as objects, but `genre` and `playMode` contain plain strings. Engine 27 can read a field from each object with `gamePlatform.*.name`. Engine 28 adds hidden JSON-LD capture. Clients through 29 cannot reliably turn a string array into a display list. The expanded IGDB recipe therefore requires `"engine_version": 30`.
+
+Load the game page once. Capture the `VideoGame` script in hidden `JSON_LD` using the [engine 28 script steps](#implementing-the-engine-28-script-steps). End a `json_store_text` locator with `.*` to select the strings in an array. For example, `[" Puzzle ", "Adventure", "Puzzle"]` becomes `Puzzle, Adventure`. Map provider identifiers to the game modes Listy recognizes through `config.parameters.values`.
+
+```json
+[
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "genre.*",
+    "output": { "name": "GENRE", "type": "string", "show": true }
+  },
+  {
+    "command": "json_store_text",
+    "input": "$JSON_LD",
+    "locator": "playMode.*",
+    "config": {
+      "parameters": {
+        "values": "Single-player|http://schema.org/SinglePlayer|https://schema.org/SinglePlayer, Multiplayer|http://schema.org/MultiPlayer|https://schema.org/MultiPlayer, Co-op|http://schema.org/CoOp|https://schema.org/CoOp"
+      }
+    },
+    "output": { "name": "GAME_MODES", "type": "string", "show": true }
+  }
+]
+```
+
+| IGDB locator | Listy field | Purpose |
+| --- | --- | --- |
+| `gamePlatform.*.name` | `TAGS` | Supply distinct platform names for the existing platform icons. |
+| `author.*.name` | `GAME_DEVELOPERS` | Keep developer studios in a private field. The director credit belongs to people. |
+| `publisher.*.name` | `PRODUCTION_COMPANIES` | Keep publishers separate from developers. |
+| `aggregateRating.ratingValue` | `RATING` | Use IGDB’s ten-point score when available. |
+| `datePublished` | `RELEASE_DATE` | Use the game’s ISO release date. |
+
+**Rollout.** Integrate the [engine 29 changes](https://github.com/fundure-ventures/RecipeKit/pull/71) first. Implement the terminal wildcard in RecipeCore and [RecipeKit](Engine/src/jsonText.js), then raise `RecipeRepository.engineVersion` from 29 to 30. Verify both array forms and missing fields on device. Publish the expanded IGDB revision after the supporting clients ship. Clients on 29 or earlier retain an eligible previous revision or use the normal fallback. Keep other recipes at their own minimums.
+
 ### Engine 29 and private IKEA galleries
 
 The [IKEA recipe](https://github.com/fundure-ventures/RecipeKit/pull/67) keeps `"list_type": "generic"` and requires `"engine_version": 29`. An IKEA product page can include photos and prices for accessories alongside the selected article. Engine 29 lets Recipe Intelligence recognize the selected product and attach its photos to the local detail. The recipe uses existing commands and returns one `COVER`. The additional photos stay out of recipe results, saved attributes and shared payloads.
@@ -122,7 +160,7 @@ Older iOS engines read visible text with `store_text`. Script elements store the
 
 | Minimum | Recipes | Required behavior |
 | --- | --- | --- |
-| 28 | Netflix movies and TV, Pinterest, Letterboxd, IGDB | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
+| 28 | Netflix movies and TV, Pinterest, Letterboxd | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
 | 28 | TikTok | Project only the matching public post's caption and trusted cover into `TIKTOK_POST`. |
 | 25 | YouTube Music songs and albums, MyAnimeList anime and manga, Discogs | Existing commands suffice. Keep the existing minimum. |
 
@@ -331,7 +369,7 @@ For `json_store_text`, `input` must be a variable reference with a leading `$`, 
 - `array.[0]` - Access array index (0-based)
 - `results.[$i].name` - Use loop variable for index
 
-Engine 27 supports one array wildcard in a `json_store_text` locator. For example, `data.title.genres.genres.*.text` joins distinct strings in source order with a comma and space, trimming whitespace and skipping missing or blank values. Scalar locators keep their existing behavior.
+Use at most one array wildcard per locator. Engine 27 reads a field from each object with `data.title.genres.genres.*.text`. [Engine 30](#engine-30-and-igdb-string-lists) also accepts a terminal wildcard such as `genre.*` for arrays of strings. Both forms trim strings, skip non-string and blank entries, then join distinct values in source order with a comma and space. Missing arrays return empty text. Locators without a wildcard retain their existing behavior.
 
 Two optional strings are available in `config.parameters`.
 
