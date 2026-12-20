@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "netflix_tv_shows",
   "list_type": "tv_shows",
-  "engine_version": 25,
+  "engine_version": 28,
   "title": "Netflix TV Shows",
   "description": "Save Netflix title details in TV Shows lists",
   "urls": [
