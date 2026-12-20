@@ -105,7 +105,16 @@ A recipe is a JSON file with these properties:
 
 ## Engine compatibility
 
-**If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Each recipe declares the lowest version that can run all its steps in `engine_version`. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 27 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
+**If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
+
+### Engine 29 and private IKEA galleries
+
+The [IKEA recipe](https://github.com/fundure-ventures/RecipeKit/pull/67) keeps `"list_type": "generic"` and requires `"engine_version": 29`. An IKEA product page can include photos and prices for accessories alongside the selected article. Engine 29 lets Recipe Intelligence recognize the selected product and attach its photos to the local detail. The recipe uses existing commands and returns one `COVER`. The additional photos stay out of recipe results, saved attributes and shared payloads.
+
+1. **Load once.** Read the article number from the product overview and the displayed price from the main price module. Exclude package numbers, previous prices and suggested products. Reuse the loaded document for analysis.
+2. **Verify the product.** For an eligible local `ikea_generic` link, require the requested, final and canonical IKEA URLs to identify the same regional storefront and article. Match the article number to the SKU and URL of a single JSON-LD `Product`. A breadcrumb can coexist with that product.
+3. **Verify the photos.** Match `Product.image` entries against the visible thumbnail strip and check the first photo against `COVER`. Keep 2–24 distinct HTTPS photo URLs in the product's declared order in the private analysis cache. If identity or ownership is ambiguous, show the ordinary cover. A gallery refresh leaves the saved price and its capture date intact.
+4. **Release the client first.** Start with the engine 28 implementation from RecipeCore PR #6. Add the checks above, then raise `RecipeRepository.engineVersion` from 28 to 29. Verify the gallery, the single-cover fallback and selection on both versions before publishing the IKEA revision. Keep other recipes at their own minimums.
 
 ### What changes in engine 28
 
@@ -115,11 +124,11 @@ Older iOS engines read visible text with `store_text`. Script elements store the
 | --- | --- | --- |
 | 28 | Netflix movies and TV, Pinterest, Letterboxd, IGDB | Read one JSON-LD script into `JSON_LD` for credits, artwork, duration or release data. |
 | 28 | TikTok | Project only the matching public post's caption and trusted cover into `TIKTOK_POST`. |
-| 25 | YouTube Music songs and albums, MyAnimeList anime and manga, IKEA, Discogs | Existing commands suffice. Keep the existing minimum. |
+| 25 | YouTube Music songs and albums, MyAnimeList anime and manga, Discogs | Existing commands suffice. Keep the existing minimum. |
 
 Google link resolution happens before recipe selection. It shares the engine 28 release and reuses the destination recipe's minimum. It requires no Google recipe.
 
-### Implementing the new steps
+### Implementing the engine 28 script steps
 
 Set `"engine_version": 28` at the recipe root. After `load`, read the first matching script as data and expose only a selected field. For example, a page with an `author.name` property can use these steps in `url_steps`.
 
@@ -670,7 +679,7 @@ DEFAULT_USER_AGENT=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 
 - [ ] `recipe_shortcut` is unique and descriptive
 - [ ] `list_type` matches the folder name
-- [ ] `engine_version` matches the [minimum required by every step](#engine-compatibility)
+- [ ] `engine_version` matches the [minimum required by the steps and native behavior](#engine-compatibility)
 - [ ] `urls` array contains all URL patterns
 - [ ] `autocomplete_steps` returns `TITLE$i` and `URL$i` (required)
 - [ ] `url_steps` sets `show: true` on fields to display
