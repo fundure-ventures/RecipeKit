@@ -528,13 +528,19 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 | `RATING` | float | slide_badge | Numeric rating |
 | `DATE` | date | slide_badge | Release/publish date |
 | `AUTHOR` | string | attribute_label | Creator/director/artist |
-| `TAGS` | string | attribute_label | Categories/genres |
+| `TAGS` | string | attribute_label | Platforms, categories or genres, depending on the topic |
 | `PRICE` | float | slide_badge | Price |
 | `URL` | string | link | Canonical URL |
 | `URL_SALE` | string | button | Purchase link |
 | `FAVICON` | string | favicon | Site favicon |
 
 For content-specific fields (wines, recipes, restaurants, etc.), refer to `schema/fields.json`.
+
+### Movies and TV shows from a single streaming service
+
+When every title URL in a recipe belongs to one streaming service, store `$INPUT` as `URL` and the service name as `TAGS`. Use `store` with `type: "string"` and `show: true` for both fields. Listy uses the name for the platform logo and the validated URL to open that title. For catalogs that list multiple providers, read the offers for each title instead.
+
+The Netflix [movie](movies/netflix.json) and [TV show](tv_shows/netflix.json) recipes both store the literal `Netflix`. They still require engine 28 for JSON-LD credits. The platform uses existing commands and fields. Run `bun test movies/netflix.test.js` to check both recipes.
 
 ### Apple Music tracks
 
