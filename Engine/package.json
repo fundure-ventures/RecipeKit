@@ -1,6 +1,6 @@
 {
   "name": "recipekit-engine",
-  "version": "29",
+  "version": "30",
   "dependencies": {
     "@github/copilot-sdk": "^0.1.16",
     "agent-browser": "^0.5.0",
