@@ -1,0 +1,192 @@
+{
+  "recipe_shortcut": "youtubemusic_songs",
+  "list_type": "songs",
+  "engine_version": 25,
+  "title": "YouTube Music Songs",
+  "description": "Save shared YouTube Music songs with cover art and artist credits",
+  "urls": [
+    "https://music.youtube.com/watch?v="
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^https://music\\.youtube\\.com/watch\\?v=[\\w-]+|$",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "url_encode",
+      "input": "$URL",
+      "output": {
+        "name": "ENCODED",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "api_request",
+      "url": "https://www.youtube.com/oembed?format=json&url=$ENCODED",
+      "config": {
+        "method": "GET"
+      },
+      "output": {
+        "name": "EMBED",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$EMBED",
+      "locator": "title",
+      "output": {
+        "name": "NAME",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$NAME",
+      "expression": "^(?:Album - )?(.+)$|$",
+      "output": {
+        "name": "FALLBACK_TITLE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$EMBED",
+      "locator": "thumbnail_url",
+      "output": {
+        "name": "THUMB",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$EMBED",
+      "locator": "author_name",
+      "output": {
+        "name": "CHANNEL",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$CHANNEL",
+      "expression": "^(.+?)(?: - Topic)?$|$",
+      "output": {
+        "name": "ARTIST",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "load",
+      "url": "$URL",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {
+        "name": "PAGE_TITLE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "ART",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "BYLINE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$PAGE_TITLE‖$FALLBACK_TITLE",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "$ART‖$THUMB",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "$BYLINE‖$ARTIST",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}
