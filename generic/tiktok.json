@@ -1,0 +1,152 @@
+{
+  "recipe_shortcut": "tiktok_generic",
+  "list_type": "generic",
+  "engine_version": 25,
+  "title": "TikTok",
+  "description": "Preview public TikTok videos and photos from direct and shared links",
+  "urls": [
+    "https://www.tiktok.com/@",
+    "https://www.tiktok.com/t/",
+    "https://vm.tiktok.com/",
+    "https://vt.tiktok.com/",
+    "https://m.tiktok.com/v/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_url",
+      "output": {
+        "name": "RESOLVED",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "script#__UNIVERSAL_DATA_FOR_REHYDRATION__[type='application/json']",
+      "output": {
+        "name": "TIKTOK_POST",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$TIKTOK_POST",
+      "locator": "caption",
+      "output": {
+        "name": "CAPTION",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$TIKTOK_POST",
+      "locator": "cover",
+      "output": {
+        "name": "POSTER",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "TEXT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {
+        "name": "LABEL",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "IMAGE",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$RESOLVED",
+      "expression": "tiktok\\.com/(@[\\w.]+)/(?:video|photo)/[0-9]+|$",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "$CAPTION‖$TEXT‖$LABEL‖$AUTHOR",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "$POSTER‖$IMAGE",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}
