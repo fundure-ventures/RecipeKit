@@ -387,7 +387,7 @@ meta[name="description"]
 {
   "recipe_shortcut": "example_com_movies",
   "list_type": "movies",
-  "engine_version": 28,
+  "engine_version": 29,
   "title": "Example.com Movies",
   "description": "Search movies on example.com",
   "urls": ["https://example.com"],
