@@ -1,0 +1,1287 @@
+{
+  "version": 2,
+  "aliases": {
+    "FAVICON": "FAVICON_URL"
+  },
+  "topics": {
+    "movie": {
+      "native": "Movies",
+      "family": "movies",
+      "description": "IMDb, TMDB and Rotten Tomatoes. Pair the correct poster with the release year to distinguish remakes.",
+      "fields": {
+        "TITLE": "Film title without an appended year or provider.",
+        "COVER": "Portrait release poster for this film.",
+        "DATE": "Release year, e.g. `2024`.",
+        "AUTHOR": "Credited director.",
+        "DURATION": "Runtime as display text, e.g. `2h 6m`.",
+        "GENRE": "Film genre, e.g. `Drama`.",
+        "TAGS": "Verified streaming service in the user's region, e.g. `Netflix`.",
+        "RATING": "Catalog score out of 10, e.g. `8.3`. Omit critic percentages.",
+        "DESCRIPTION": "Short, spoiler-free synopsis.",
+        "TMDB_WATCH_PATH": "Relative path for regional offers. Never use as the item URL."
+      },
+      "examples": {
+        "TITLE": "Arrival",
+        "AUTHOR": "Denis Villeneuve",
+        "TAGS": "Netflix",
+        "DATE": "2016",
+        "GENRE": "Science fiction"
+      },
+      "rating_max": 10
+    },
+    "tvshow": {
+      "native": "TV Shows",
+      "family": "tv_shows",
+      "description": "IMDb, TMDB and TheTVDB. Use series artwork and the first broadcast year.",
+      "fields": {
+        "TITLE": "Series name.",
+        "URL": "Series detail page.",
+        "COVER": "Portrait series poster.",
+        "DATE": "First air year, e.g. `2019`.",
+        "AUTHOR": "Credited creator or writer as identified by the source.",
+        "GENRE": "Series genre, e.g. `Mystery`.",
+        "TAGS": "Verified streaming service, e.g. `Disney Plus`. Discard network, status and language strings.",
+        "RATING": "Series score out of 10.",
+        "DESCRIPTION": "Series premise without spoilers.",
+        "FAVICON": "Absolute site icon URL.",
+        "ORIGINAL_TITLE": "Original-language series name.",
+        "COUNTRY": "Country of production.",
+        "DURATION": "Typical episode runtime.",
+        "TMDB_WATCH_PATH": "Regional watch lookup path.",
+        "SEASON_TITLE$i": "Season name at index i.",
+        "SEASON_YEAR$i": "Season premiere year.",
+        "SEASON_EPISODES$i": "Number of episodes in that season. Leave all season and viewing state to Listy."
+      },
+      "examples": {
+        "TITLE": "Severance",
+        "TAGS": "Apple TV+",
+        "DATE": "2022"
+      },
+      "rating_max": 10
+    },
+    "book": {
+      "native": "Books",
+      "family": "books",
+      "description": "Goodreads. Match the edition, language and binding before using a cover or page count.",
+      "additional": [
+        "STYLE"
+      ],
+      "fields": {
+        "TITLE": "Book title including any real subtitle.",
+        "COVER": "Portrait front cover of that edition.",
+        "AUTHOR": "Author or credited coauthors.",
+        "YEAR": "Publication year as digits, e.g. `2021`. Use this for the year badge.",
+        "PAGES": "Total pages as digits, e.g. `320`.",
+        "STYLE": "Literary genre, e.g. `Historical fiction`.",
+        "RATING": "Catalog average out of 5.",
+        "DESCRIPTION": "Concise synopsis."
+      },
+      "examples": {
+        "TITLE": "The Dispossessed",
+        "AUTHOR": "Ursula K. Le Guin",
+        "STYLE": "Science fiction",
+        "YEAR": "1974",
+        "PAGES": "320"
+      },
+      "rating_max": 5
+    },
+    "videogames": {
+      "native": "Videogames",
+      "family": "videogames",
+      "description": "Steam and IMDb. Prefer portrait game artwork and the requested platform. A store name alone does not identify a platform.",
+      "fields": {
+        "TITLE": "Game title, retaining the edition where relevant.",
+        "URL": "Stable game or store detail page.",
+        "COVER": "Portrait box art or library artwork. Use a matching header only as a fallback.",
+        "TAGS": "Platform, e.g. `Nintendo Switch` or `Windows, Linux`. Exclude keywords and play modes.",
+        "DATE": "Release year, e.g. `2020`.",
+        "AUTHOR": "Credited game director. Keep studio names separate.",
+        "RATING": "Catalog score out of 10.",
+        "PRICE": "Current store price and currency for this edition, e.g. `19.99 EUR`.",
+        "DESCRIPTION": "Short gameplay premise.",
+        "GENRE": "Game genre.",
+        "GAME_MODES": "Play modes such as single-player or co-op.",
+        "PRODUCTION_COMPANIES": "Credited studios.",
+        "RELEASE_DATE": "Full release date. Only the year belongs in DATE.",
+        "ORIGINAL_PRICE": "Price before discount.",
+        "DISCOUNT_PERCENT": "Discount percentage."
+      },
+      "examples": {
+        "TITLE": "Hades",
+        "TAGS": "Nintendo Switch",
+        "DATE": "2020"
+      },
+      "rating_max": 10
+    },
+    "boardgame": {
+      "native": "Boardgames",
+      "family": "boardgames",
+      "description": "BoardGameGeek. Identify the correct base game or expansion.",
+      "fields": {
+        "TITLE": "Box title.",
+        "URL": "Game detail page.",
+        "COVER": "Front of the game box.",
+        "CATEGORY": "Game category, e.g. `Strategy`.",
+        "PLAYERS": "Player count or range, e.g. `2–4`.",
+        "TIME": "Playing time with units, e.g. `30–60 min`.",
+        "DATE": "Publication year.",
+        "RATING": "Catalog average out of 10.",
+        "DESCRIPTION": "Short overview of the objective or mechanics."
+      },
+      "rating_max": 10
+    },
+    "anime": {
+      "native": "Anime",
+      "family": "anime",
+      "description": "AniDB, AniList and aniSearch. Prefer the poster and episode total for the selected release.",
+      "fields": {
+        "TITLE": "Display title in the requested language.",
+        "URL": "Series or film page.",
+        "COVER": "Portrait key art.",
+        "EPISODES": "Published catalog total as digits, e.g. `24`. Never infer progress.",
+        "DATE": "Premiere year.",
+        "AUTHOR": "Credited creator or director.",
+        "RATING": "Score out of 5. AniList's 0–100 mean divided by 20 gives this value. Never convert twice.",
+        "DESCRIPTION": "Spoiler-free synopsis.",
+        "ORIGINAL_TITLE": "Original-language name. Only manga has this writable key here.",
+        "PRODUCTION_COMPANIES": "Animation studios."
+      },
+      "rating_max": 5
+    },
+    "manga": {
+      "native": "Manga",
+      "family": "manga",
+      "description": "aniSearch. Match the series and distinguish volumes from chapters.",
+      "fields": {
+        "TITLE": "Localized series title.",
+        "COVER": "Front cover or series artwork.",
+        "AUTHOR": "Credited manga author or artist.",
+        "ORIGINAL_TITLE": "Original-language title when different from the display title.",
+        "VOLUMES": "Catalog volume count as digits, e.g. `12`.",
+        "DATE": "First publication year.",
+        "RATING": "Catalog average out of 5.",
+        "DESCRIPTION": "Short synopsis."
+      },
+      "rating_max": 5
+    },
+    "album": {
+      "native": "Albums",
+      "family": "albums",
+      "description": "Apple Music and Spotify. Match the edition and keep album data separate from individual tracks.",
+      "fields": {
+        "TITLE": "Album title.",
+        "URL": "Album page.",
+        "COVER": "Square album artwork.",
+        "AUTHOR": "Credited recording artists.",
+        "GENRE": "Music genre, e.g. `Jazz`.",
+        "DATE": "Release year.",
+        "PRICE": "Album price and currency together, e.g. `9.99 EUR`.",
+        "TRACK_COUNT": "Catalog track total.",
+        "TRACK_TITLE$i": "Track name at index i.",
+        "TRACK_DURATION_MS$i": "Full track duration in milliseconds.",
+        "TRACK_PREVIEW_URL$i": "Audio sample link."
+      },
+      "examples": {
+        "TITLE": "Kind of Blue",
+        "AUTHOR": "Miles Davis",
+        "DATE": "1959",
+        "GENRE": "Jazz"
+      }
+    },
+    "song": {
+      "native": "Songs",
+      "family": "songs",
+      "description": "Apple Music and Spotify. Preserve the track identifier, including the Apple Music i parameter.",
+      "fields": {
+        "TITLE": "Song title, retaining any mix or version.",
+        "URL": "Track page or album URL selecting this song.",
+        "COVER": "Square single or album artwork.",
+        "AUTHOR": "Performing artists.",
+        "ALBUM": "Parent release name.",
+        "GENRE": "Music genre.",
+        "DATE": "Release year.",
+        "PRICE": "Track price with currency, e.g. `1.29 EUR`.",
+        "TRACK_TITLE$i": "Indexed track label.",
+        "TRACK_DURATION_MS$i": "Full track duration in milliseconds.",
+        "TRACK_PREVIEW_URL$i": "Audio sample link."
+      }
+    },
+    "artist": {
+      "native": "Artists",
+      "family": "artists",
+      "description": "Apple Music and Spotify. Prefer a recognizable portrait and genre.",
+      "fields": {
+        "TITLE": "Artist or group name.",
+        "URL": "Artist profile.",
+        "COVER": "Artist photo suitable for a square crop.",
+        "GENRE": "Primary music genre.",
+        "DESCRIPTION": "Short biography.",
+        "AUTHOR": "Catalog artist credit if distinct and useful.",
+        "TRACK_TITLE$i": "Featured track name.",
+        "TRACK_DURATION_MS$i": "Full track duration in milliseconds.",
+        "TRACK_PREVIEW_URL$i": "Audio sample link."
+      }
+    },
+    "podcast": {
+      "native": "Podcasts",
+      "family": "podcasts",
+      "description": "Apple Podcasts. Keep the show and publisher distinct.",
+      "fields": {
+        "TITLE": "Podcast name.",
+        "URL": "Show page.",
+        "COVER": "Square show artwork.",
+        "AUTHOR": "Host, network or publisher credited by the catalog.",
+        "GENRE": "Podcast category, e.g. `History`.",
+        "DATE": "Year of the supplied release date.",
+        "PRICE": "Verified amount with currency. Omit unknown prices and store sentinel values.",
+        "ALBUM": "Catalog collection name."
+      }
+    },
+    "software": {
+      "native": "Software",
+      "family": "software",
+      "description": "App Store and Google Play. Match the app, publisher, platform and storefront.",
+      "fields": {
+        "TITLE": "App name.",
+        "COVER": "Square app icon.",
+        "AUTHOR": "Developer or publisher.",
+        "GENRE": "Store category, e.g. `Productivity`.",
+        "DATE": "Release year.",
+        "RATING": "Store average out of 5.",
+        "PRICE": "Local price with currency. Omit textual labels such as “Free”.",
+        "DESCRIPTION": "Concise statement of what the app does."
+      },
+      "rating_max": 5
+    },
+    "wine": {
+      "native": "Wines",
+      "family": "wines",
+      "description": "Vivino. Match the bottle and vintage. The winery and region identify the wine in compact views.",
+      "fields": {
+        "TITLE": "Wine name for the selected bottling.",
+        "COVER": "Centered bottle photo with the label visible.",
+        "WINERY": "Producer name.",
+        "PLACE": "Wine region or appellation, e.g. `Rioja`.",
+        "GRAPES": "Grape varieties, e.g. `Tempranillo, Garnacha`.",
+        "VINTAGE": "Explicit vintage year, e.g. `2021`. Omit for an unspecified vintage.",
+        "RATING": "Wine score out of 5.",
+        "PRICE": "Bottle price with currency.",
+        "DESCRIPTION": "Short tasting or product description.",
+        "COUNTRY": "Country of origin.",
+        "REGION": "Combined country and region. Use the actual region from PLACE.",
+        "STYLE": "Regional wine style."
+      },
+      "examples": {
+        "PLACE": "Rioja",
+        "VINTAGE": "2021"
+      },
+      "rating_max": 5
+    },
+    "beer": {
+      "native": "Beers",
+      "family": "beers",
+      "description": "RateBeer and Untappd. Match the beer and brewery.",
+      "additional": [
+        "PRICE"
+      ],
+      "fields": {
+        "TITLE": "Beer name.",
+        "COVER": "Centered bottle, can or label image.",
+        "AUTHOR": "Brewery.",
+        "STYLE": "Beer style, e.g. `IPA`.",
+        "ALCOHOL": "Alcohol by volume including the percent sign, e.g. `5.2%`.",
+        "REGION": "Brewing region.",
+        "RATING": "Beer score out of 5.",
+        "PRICE": "Verified price and currency for the selected size."
+      },
+      "examples": {
+        "STYLE": "IPA"
+      },
+      "rating_max": 5
+    },
+    "food": {
+      "native": "Food",
+      "family": "food",
+      "description": "Open Food Facts. Match the exact product and size. Cooking instructions belong to a different recipe family.",
+      "additional": [
+        "TITLE"
+      ],
+      "fields": {
+        "TITLE": "Product name from the selected label or source. Ask if it is missing.",
+        "URL": "Product page for the correct barcode.",
+        "COVER": "Front-of-pack photo with readable branding.",
+        "BRAND": "Product brand. Use this instead of AUTHOR.",
+        "CATEGORY": "Product category. Use this instead of TAGS.",
+        "SIZE": "Serving or package size with units, e.g. `250 ml`. Preserve the source distinction.",
+        "NUTRISCORE": "Published Nutri-Score letter, e.g. `A`.",
+        "ORIGIN": "Stated product origin.",
+        "STORES": "Retailers carrying the product.",
+        "INGREDIENTS": "Label ingredient list as a single string. Preserve qualifiers.",
+        "DESCRIPTION": "Brief product description.",
+        "BARCODE": "Product identifier used for lookup."
+      }
+    },
+    "restaurant": {
+      "native": "Restaurants",
+      "family": "restaurants",
+      "description": "Tripadvisor. Verify the branch before adding its map pin, address or photo.",
+      "additional": [
+        "CITY",
+        "COUNTRY",
+        "APPLE_POINT_OF_INTEREST_CATEGORY"
+      ],
+      "fields": {
+        "TITLE": "Restaurant name, including branch when needed.",
+        "COORDS": "Decimal latitude,longitude, e.g. `40.4168,-3.7038`.",
+        "COVER": "Photo of this venue or its food.",
+        "STYLE": "Cuisine, e.g. `Italian`.",
+        "ADDRESS": "Street and number.",
+        "CITY": "Locality.",
+        "COUNTRY": "Country name.",
+        "ORIENTATIVE_PRICE": "Indicative band, e.g. `€€`.",
+        "RATING": "Venue average out of 5.",
+        "PHONE": "Public contact number including country code when known.",
+        "WEBSITE": "Official venue website. Keep the listing link in url.",
+        "APPLE_POINT_OF_INTEREST_CATEGORY": "Verified MapKit category ID, e.g. `MKPOICategoryRestaurant`.",
+        "DESCRIPTION": "Short venue description."
+      },
+      "rating_max": 5
+    },
+    "places": {
+      "native": "Places",
+      "family": null,
+      "description": "Map locations have no dedicated RecipeKit file. Prefer an accurate pin over a guessed address or generic image.",
+      "additional": [
+        "TITLE",
+        "COORDS",
+        "COVER",
+        "ADDRESS",
+        "CITY",
+        "COUNTRY",
+        "APPLE_POINT_OF_INTEREST_CATEGORY",
+        "STYLE",
+        "WEBSITE",
+        "PHONE",
+        "ORIENTATIVE_PRICE",
+        "RATING",
+        "DESCRIPTION"
+      ],
+      "fields": {
+        "TITLE": "Place name.",
+        "COORDS": "Decimal latitude,longitude, e.g. `40.4168,-3.7038`. Never use city-center coordinates for a venue.",
+        "COVER": "Representative place photo.",
+        "ADDRESS": "Street address.",
+        "CITY": "Locality.",
+        "COUNTRY": "Country name.",
+        "APPLE_POINT_OF_INTEREST_CATEGORY": "Exact MapKit category ID when available. Apple Maps identity is managed.",
+        "STYLE": "Place style or specialty.",
+        "WEBSITE": "Official website.",
+        "PHONE": "Public contact number.",
+        "ORIENTATIVE_PRICE": "Approximate cost or price band.",
+        "RATING": "Place score out of 5.",
+        "DESCRIPTION": "Concise identifying details."
+      },
+      "rating_max": 5
+    },
+    "social": {
+      "native": "Social",
+      "family": "social",
+      "description": "Instagram. Distinguish the saved media from the account avatar and post reactions from profile totals.",
+      "additional": [
+        "USERNAME",
+        "AVATAR",
+        "FAVS",
+        "RETWEETS"
+      ],
+      "fields": {
+        "TITLE": "Post headline or profile name.",
+        "URL": "Canonical post or profile URL.",
+        "COVER": "Post image or profile artwork appropriate to the saved subject.",
+        "AUTHOR": "Creator display name or source byline.",
+        "USERNAME": "Account handle, e.g. `@example`.",
+        "AVATAR": "Creator's profile image URL.",
+        "DESCRIPTION": "Caption or profile summary.",
+        "FAVS": "Verified post likes as digits, e.g. `128`.",
+        "RETWEETS": "Verified repost count as digits.",
+        "FOLLOWERS": "Profile follower count.",
+        "FOLLOWING": "Number of accounts followed.",
+        "POSTS": "Total profile posts."
+      }
+    },
+    "link": {
+      "native": "Generic",
+      "family": "generic",
+      "description": "Web pages, articles, videos, posts, products, fragrances and repositories. Match the actual page, variant or edition. A provider-specific card may require later native analysis.",
+      "additional": [
+        "BACKGROUND_COLOR",
+        "PRIMARY_COLOR"
+      ],
+      "fields": {
+        "TITLE": "Clean page headline or product name, retaining variant details that distinguish the item.",
+        "URL": "Direct content URL, preserving identifiers needed to select the item.",
+        "COVER": "Representative lead image, video thumbnail, product photo or repository preview.",
+        "FAVICON": "Small site icon URL. Send one FAVICON_URL even if both outputs exist.",
+        "FAVICON_URL": "Explicit favicon URL when available.",
+        "AUTHOR": "Byline, channel, repository owner or credited perfumers as applicable.",
+        "DESCRIPTION": "Concise excerpt or product description.",
+        "DATE": "Publication date, e.g. `2025-03-08`, or release year for a fragrance.",
+        "DURATION": "For YouTube use ISO 8601, e.g. `PT4M12S`. For reading time use display text such as `6 min`.",
+        "PRICE": "Current amount with currency for the exact offer.",
+        "RATING": "Fragrantica perfume editions use a score out of 5. The generic link scale is 10. Skip ambiguous scales and product star strings.",
+        "TAGS": "Source metadata such as fragrance accords, in source order.",
+        "BACKGROUND_COLOR": "Verified fallback background color, e.g. `#172334`.",
+        "PRIMARY_COLOR": "Verified primary color, e.g. `#FAFAFA`.",
+        "SUMMARY": "Additional page summary.",
+        "ICON": "Provider icon or alternate artwork. Do not treat every icon as a favicon.",
+        "AVATAR": "Post author's portrait.",
+        "GENRE": "Video genre.",
+        "VIEWS": "Video view count.",
+        "BRAND": "Product brand.",
+        "SIZE": "Product variant size.",
+        "SKU": "Store stock identifier.",
+        "STARS": "Product stars or repository star count. Never substitute RATING.",
+        "FORKS": "Repository fork count.",
+        "LICENSE": "Repository license.",
+        "WEBSITE": "Project homepage.",
+        "TOPICS": "Repository topics.",
+        "LANGUAGE": "Main programming language.",
+        "LAST_COMMIT": "Most recent commit date.",
+        "CATEGORY": "Fragrance family.",
+        "CONCENTRATION": "Fragrance concentration.",
+        "TOP_NOTES": "Opening fragrance notes.",
+        "HEART_NOTES": "Middle fragrance notes.",
+        "BASE_NOTES": "Base fragrance notes.",
+        "FRAGRANCE_NOTES": "Unclassified fragrance notes."
+      }
+    },
+    "todo": {
+      "native": "Tasks",
+      "family": null,
+      "description": "Tasks have no dedicated RecipeKit file. Preserve the requested action and only add scheduling information when requested.",
+      "additional": [
+        "TITLE",
+        "DATE",
+        "USER_PLANNED_DATE",
+        "USER_PRIORITY",
+        "DESCRIPTION"
+      ],
+      "fields": {
+        "TITLE": "Actionable task title.",
+        "DATE": "Due date and time in local `yyyy-MM-dd HH:mm:ss`, e.g. `2026-04-15 09:00:00`.",
+        "USER_PLANNED_DATE": "Personal scheduled start in the same local format. Private only.",
+        "USER_PRIORITY": "Personal priority, one of `high`, `medium` or `low`. Private only.",
+        "DESCRIPTION": "Task details intended for the item itself."
+      },
+      "examples": {
+        "DATE": "2026-04-15 09:00:00"
+      }
+    },
+    "test": {
+      "native": "Test",
+      "family": null,
+      "description": "Internal test type without a dedicated recipe. Never choose it for real content.",
+      "additional": [
+        "TITLE",
+        "BACKGROUND_COLOR",
+        "PRIMARY_COLOR",
+        "SECONDARY_COLOR",
+        "DETAIL_COLOR"
+      ],
+      "fields": {
+        "TITLE": "Synthetic fixture name.",
+        "BACKGROUND_COLOR": "Background RGB, e.g. `#172334`.",
+        "PRIMARY_COLOR": "Primary RGB, e.g. `#FFFFFF`.",
+        "SECONDARY_COLOR": "Secondary RGB, e.g. `#B7C8DB`.",
+        "DETAIL_COLOR": "Detail RGB, e.g. `#FAD483`."
+      }
+    },
+    "recipes": {
+      "native": null,
+      "family": "recipes",
+      "description": "Cookpad has no MCP type. Do not send type recipes or substitute food. If the user wants a bookmark in a compatible destination, use the link table for that separate intent.",
+      "fields": {
+        "TITLE": "Dish name.",
+        "COVER": "Finished dish photo.",
+        "DESCRIPTION": "Recipe introduction.",
+        "INGREDIENTS": "Ingredient list for cooking.",
+        "STEPS": "Preparation instructions.",
+        "DINERS": "Number of servings.",
+        "COOKING_TIME": "Time needed to prepare the dish."
+      }
+    }
+  },
+  "streaming_platforms": [
+    "Netflix",
+    "Disney Plus",
+    "Apple TV+",
+    "Apple iTunes",
+    "Microsoft Store",
+    "Amazon Prime Video",
+    "Movistar Plus+",
+    "Filmin",
+    "Rakuten TV",
+    "fuboTV",
+    "SkyShowtime",
+    "Filmin Plus",
+    "Hayu",
+    "Atres Player",
+    "Google Play Movies",
+    "FlixOlé",
+    "HBO Max",
+    "MUBI",
+    "GuideDoc",
+    "YouTube Premium",
+    "Curiosity Stream",
+    "DOCSVILLE",
+    "RTVE Play",
+    "Plex",
+    "WOW Presents Plus",
+    "Magellan TV",
+    "BroadwayHD",
+    "Filmzie",
+    "Dekkoo",
+    "True Story",
+    "DocAlliance Films",
+    "Hoichoi",
+    "Amazon Video",
+    "Pluto TV",
+    "Eventive"
+  ],
+  "attributes": [
+    {
+      "key": "TYPE",
+      "format": "text",
+      "description": "Recipe category. The item topic is stored separately.",
+      "input": "type"
+    },
+    {
+      "key": "TITLE",
+      "format": "title",
+      "description": "Display title.",
+      "write": true,
+      "input": "title on create"
+    },
+    {
+      "key": "DESCRIPTION",
+      "format": "text",
+      "description": "Content description or synopsis.",
+      "write": true
+    },
+    {
+      "key": "COVER",
+      "format": "url",
+      "description": "Cover image URL. MCP accepts remote HTTP(S) images.",
+      "example": "https://example.com/cover.jpg",
+      "write": true
+    },
+    {
+      "key": "FAVICON_URL",
+      "format": "url",
+      "description": "Site favicon URL.",
+      "example": "https://example.com/favicon.ico",
+      "write": true
+    },
+    {
+      "key": "RATING",
+      "format": "decimal",
+      "description": "Catalog score on the topic's native scale. Personal stars use rating instead.",
+      "write": true
+    },
+    {
+      "key": "TIME",
+      "format": "text",
+      "topics": [
+        "boardgame"
+      ],
+      "description": "Play time or range.",
+      "example": "30–60 min",
+      "write": true
+    },
+    {
+      "key": "AUTHOR",
+      "format": "text",
+      "except": [
+        "food"
+      ],
+      "description": "Author, artist, creator, director, developer or publisher, depending on the topic.",
+      "write": true
+    },
+    {
+      "key": "DATE",
+      "format": "text",
+      "description": "Release date/year. For task due dates use yyyy-MM-dd HH:mm:ss.",
+      "write": true
+    },
+    {
+      "key": "URL_SALE",
+      "format": "url",
+      "description": "Purchase URL.",
+      "example": "https://example.com/store",
+      "write": true
+    },
+    {
+      "key": "URL",
+      "format": "url",
+      "description": "Content link. On creation use the optional url argument.",
+      "example": "https://example.com/item",
+      "write": true,
+      "input": "url on create"
+    },
+    {
+      "key": "TAGS",
+      "format": "text",
+      "except": [
+        "food"
+      ],
+      "description": "Recipe metadata, separate from personal tags.",
+      "write": true
+    },
+    {
+      "key": "PRICE",
+      "format": "money",
+      "description": "Catalog amount and optional currency symbol.",
+      "example": "€19.99",
+      "write": true
+    },
+    {
+      "key": "CITY",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Locality.",
+      "example": "Madrid",
+      "write": true
+    },
+    {
+      "key": "COUNTRY",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Country name.",
+      "example": "Spain",
+      "write": true
+    },
+    {
+      "key": "APPLE_MAP_ITEM_IDENTIFIER",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Apple Maps identity used to resolve a place.",
+      "example": "I123456789",
+      "reason": "managed identity"
+    },
+    {
+      "key": "APPLE_POINT_OF_INTEREST_CATEGORY",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "MapKit category identifier.",
+      "example": "MKPOICategoryRestaurant",
+      "write": true
+    },
+    {
+      "key": "COORDS",
+      "format": "coordinates",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Latitude and longitude separated by a comma.",
+      "example": "40.4168,-3.7038",
+      "write": true
+    },
+    {
+      "key": "USER_NOTE",
+      "format": "text",
+      "description": "Private note text.",
+      "example": "Revisit this later",
+      "input": "note"
+    },
+    {
+      "key": "USER_NOTE_TAGS",
+      "format": "json string",
+      "description": "Private array of objects with id and label.",
+      "example": "[{\"id\":\"weekend\",\"label\":\"Weekend\"}]",
+      "input": "tags or personal_tags"
+    },
+    {
+      "key": "USER_NOTE_MENTIONS",
+      "format": "json string",
+      "description": "Private note mentions. Objects have id and displayName, plus optional contact identity, avatar and text range.",
+      "example": "[{\"id\":\"manual:alex\",\"displayName\":\"Alex\"}]",
+      "reason": "managed note references"
+    },
+    {
+      "key": "USER_RATING",
+      "format": "decimal",
+      "description": "Personal rating from 0 through 5 in quarter-star steps. Zero clears it.",
+      "example": "4.25",
+      "input": "rating"
+    },
+    {
+      "key": "USER_PRIORITY",
+      "format": "priority",
+      "description": "Personal priority: high, medium or low.",
+      "example": "high",
+      "write": true
+    },
+    {
+      "key": "USER_IN_PROGRESS",
+      "format": "true flag",
+      "topics": [
+        "tvshow",
+        "book",
+        "videogames",
+        "anime",
+        "manga",
+        "podcast"
+      ],
+      "description": "Explicit in-progress state. The native parent completion workflow owns it.",
+      "example": "true",
+      "reason": "completion state"
+    },
+    {
+      "key": "USER_PLANNED_DATE",
+      "format": "datetime",
+      "description": "Personal planned date in local yyyy-MM-dd HH:mm:ss.",
+      "example": "2026-11-13 09:00:00",
+      "write": true
+    },
+    {
+      "key": "COMPLETED",
+      "format": "legacy flag",
+      "description": "Mapper's legacy completion key. The live state uses the separate done field.",
+      "example": "true",
+      "input": "done"
+    },
+    {
+      "key": "DATEADDED",
+      "format": "legacy date",
+      "description": "Legacy mapper key for the creation date. The server assigns createdDate.",
+      "example": "2026-11-13 09:00:00",
+      "reason": "managed timestamp"
+    },
+    {
+      "key": "DATEDONE",
+      "format": "legacy date",
+      "description": "Legacy mapper key for completion date. The versioned done operation sets doneDate.",
+      "example": "2026-11-13 09:00:00",
+      "reason": "managed timestamp"
+    },
+    {
+      "key": "CONTENT_GROUP_ID",
+      "format": "uuid",
+      "description": "Shared content identity across independent saved appearances.",
+      "reason": "managed identity"
+    },
+    {
+      "key": "ITEM_RELATION_UUID",
+      "format": "uuid",
+      "description": "Private relationship between items captured together.",
+      "reason": "managed identity"
+    },
+    {
+      "key": "LAST_REFETCH_AT",
+      "format": "iso8601",
+      "description": "Last successful recipe metadata refresh.",
+      "example": "2026-11-13T08:00:00Z",
+      "reason": "managed timestamp"
+    },
+    {
+      "key": "SEASONS_LAST_SEASON_YEAR",
+      "format": "integer",
+      "description": "Most recent season year recorded by metadata refresh.",
+      "example": "2026",
+      "reason": "season metadata"
+    },
+    {
+      "key": "PROGRESS",
+      "format": "progress",
+      "description": "Native completed/total series progress summary.",
+      "example": "2/12",
+      "reason": "derived progress"
+    },
+    {
+      "key": "TODO_SUBTASKS_PROGRESS",
+      "format": "progress",
+      "topics": [
+        "todo"
+      ],
+      "description": "Native completed/total subtask progress summary.",
+      "example": "2/3",
+      "reason": "derived progress"
+    },
+    {
+      "key": "TODO_SUBTASKS_ENABLED",
+      "format": "true flag",
+      "topics": [
+        "todo"
+      ],
+      "description": "Whether the subtask interface is enabled.",
+      "example": "true",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "SEASON_TITLE{n}",
+      "format": "text",
+      "description": "Title of season n.",
+      "example": "Season 1",
+      "reason": "season metadata"
+    },
+    {
+      "key": "SEASON_YEAR{n}",
+      "format": "integer",
+      "description": "Year of season n.",
+      "example": "2026",
+      "reason": "season metadata"
+    },
+    {
+      "key": "SEASON_EPISODES{n}",
+      "format": "integer",
+      "description": "Episode count for season n.",
+      "example": "8",
+      "reason": "season metadata"
+    },
+    {
+      "key": "SEASON_EPISODES_COMPLETION{n}",
+      "format": "bitmap",
+      "description": "One 0/1 character per episode.",
+      "example": "10000000",
+      "reason": "structured progress"
+    },
+    {
+      "key": "SEASON_EPISODE_COMPLETED_DATES{n}",
+      "format": "reserved",
+      "description": "Per-episode completion dates mapper key.",
+      "reason": "structured progress"
+    },
+    {
+      "key": "SEASON_COMPLETED_AT{n}",
+      "format": "completion date",
+      "description": "Completion timestamp for a season.",
+      "reason": "structured progress"
+    },
+    {
+      "key": "TODO_SUBLIST_TITLE{n}",
+      "format": "text",
+      "topics": [
+        "todo"
+      ],
+      "description": "Name of subtask list n.",
+      "example": "Groceries",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "TODO_SUBLIST_TASKS{n}",
+      "format": "integer",
+      "topics": [
+        "todo"
+      ],
+      "description": "Count of tasks in subtask list n.",
+      "example": "3",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "TODO_SUBLIST_TASKS_COMPLETION{n}",
+      "format": "bitmap",
+      "topics": [
+        "todo"
+      ],
+      "description": "One 0/1 character per subtask.",
+      "example": "101",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "TODO_SUBLIST_COMPLETED_AT{n}",
+      "format": "reserved",
+      "topics": [
+        "todo"
+      ],
+      "description": "Subtask list completion date mapper key.",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "TODO_SUBTASK_TITLE{n}_{m}",
+      "format": "text",
+      "topics": [
+        "todo"
+      ],
+      "description": "Title of task m in subtask list n. Indices start at 1.",
+      "example": "Buy milk",
+      "reason": "structured subtasks"
+    },
+    {
+      "key": "DURATION",
+      "format": "text",
+      "topics": [
+        "movie",
+        "link"
+      ],
+      "description": "Running time or reading duration as supplied by the recipe.",
+      "example": "120 min",
+      "write": true
+    },
+    {
+      "key": "GENRE",
+      "format": "text",
+      "topics": [
+        "movie",
+        "tvshow",
+        "song",
+        "artist",
+        "album",
+        "podcast",
+        "software"
+      ],
+      "description": "Content genre.",
+      "write": true
+    },
+    {
+      "key": "STYLE",
+      "format": "text",
+      "topics": [
+        "book",
+        "beer",
+        "places",
+        "restaurant"
+      ],
+      "description": "Book genre, beer style, or cuisine/place style.",
+      "write": true
+    },
+    {
+      "key": "YEAR",
+      "format": "integer",
+      "topics": [
+        "book"
+      ],
+      "description": "Publication year.",
+      "example": "2026",
+      "write": true
+    },
+    {
+      "key": "PAGES",
+      "format": "integer",
+      "topics": [
+        "book"
+      ],
+      "description": "Page count.",
+      "example": "320",
+      "write": true
+    },
+    {
+      "key": "PLAYERS",
+      "format": "text",
+      "topics": [
+        "boardgame"
+      ],
+      "description": "Player count or range.",
+      "example": "2–4",
+      "write": true
+    },
+    {
+      "key": "CATEGORY",
+      "format": "text",
+      "topics": [
+        "boardgame",
+        "food"
+      ],
+      "description": "Catalog category. Food maps Recipe Mapper tags to this key.",
+      "example": "Strategy",
+      "write": true
+    },
+    {
+      "key": "WINERY",
+      "format": "text",
+      "topics": [
+        "wine"
+      ],
+      "description": "Winery name.",
+      "example": "Example Winery",
+      "write": true
+    },
+    {
+      "key": "GRAPES",
+      "format": "text",
+      "topics": [
+        "wine"
+      ],
+      "description": "Grape varieties.",
+      "example": "Tempranillo",
+      "write": true
+    },
+    {
+      "key": "VINTAGE",
+      "format": "text",
+      "topics": [
+        "wine"
+      ],
+      "description": "Vintage year or label.",
+      "example": "2021",
+      "write": true
+    },
+    {
+      "key": "PLACE",
+      "format": "text",
+      "topics": [
+        "wine"
+      ],
+      "description": "Wine origin or appellation.",
+      "example": "Rioja",
+      "write": true
+    },
+    {
+      "key": "ALCOHOL",
+      "format": "text",
+      "topics": [
+        "beer"
+      ],
+      "description": "Alcohol by volume.",
+      "example": "5.2%",
+      "write": true
+    },
+    {
+      "key": "REGION",
+      "format": "text",
+      "topics": [
+        "beer"
+      ],
+      "description": "Region of origin.",
+      "example": "Bavaria",
+      "write": true
+    },
+    {
+      "key": "PHONE",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Contact telephone number.",
+      "example": "+34 910 000 000",
+      "write": true
+    },
+    {
+      "key": "ADDRESS",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Street address.",
+      "example": "Calle Mayor 1",
+      "write": true
+    },
+    {
+      "key": "ORIENTATIVE_PRICE",
+      "format": "text",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Approximate cost or price band.",
+      "example": "€€",
+      "write": true
+    },
+    {
+      "key": "WEBSITE",
+      "format": "url",
+      "topics": [
+        "places",
+        "restaurant"
+      ],
+      "description": "Official website.",
+      "example": "https://example.com",
+      "write": true
+    },
+    {
+      "key": "ALBUM",
+      "format": "text",
+      "topics": [
+        "song"
+      ],
+      "description": "Album name.",
+      "example": "Kind of Blue",
+      "write": true
+    },
+    {
+      "key": "EPISODES",
+      "format": "integer",
+      "topics": [
+        "anime"
+      ],
+      "description": "Catalog episode count, separate from per-season state.",
+      "example": "24",
+      "write": true
+    },
+    {
+      "key": "BRAND",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Brand. Food maps Recipe Mapper author to this key.",
+      "example": "Example Brand",
+      "write": true
+    },
+    {
+      "key": "NUTRISCORE",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Nutri-Score label.",
+      "example": "A",
+      "write": true
+    },
+    {
+      "key": "ORIGIN",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Product origin.",
+      "example": "Spain",
+      "write": true
+    },
+    {
+      "key": "SIZE",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Pack size.",
+      "example": "500 g",
+      "write": true
+    },
+    {
+      "key": "STORES",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Stores carrying the product.",
+      "example": "Local market",
+      "write": true
+    },
+    {
+      "key": "INGREDIENTS",
+      "format": "text",
+      "topics": [
+        "food"
+      ],
+      "description": "Ingredient list.",
+      "example": "Oats, water, salt",
+      "write": true
+    },
+    {
+      "key": "ORIGINAL_TITLE",
+      "format": "text",
+      "topics": [
+        "manga"
+      ],
+      "description": "Original-language title.",
+      "example": "葬送のフリーレン",
+      "write": true
+    },
+    {
+      "key": "VOLUMES",
+      "format": "integer",
+      "topics": [
+        "manga"
+      ],
+      "description": "Volume count.",
+      "example": "12",
+      "write": true
+    },
+    {
+      "key": "RETWEETS",
+      "format": "integer",
+      "topics": [
+        "social"
+      ],
+      "description": "Repost count.",
+      "example": "42",
+      "write": true
+    },
+    {
+      "key": "FAVS",
+      "format": "integer",
+      "topics": [
+        "social"
+      ],
+      "description": "Like count.",
+      "example": "128",
+      "write": true
+    },
+    {
+      "key": "AVATAR",
+      "format": "url",
+      "topics": [
+        "social"
+      ],
+      "description": "Author avatar URL.",
+      "example": "https://example.com/avatar.jpg",
+      "write": true
+    },
+    {
+      "key": "USERNAME",
+      "format": "text",
+      "topics": [
+        "social"
+      ],
+      "description": "Author handle.",
+      "example": "@listy",
+      "write": true
+    },
+    {
+      "key": "BACKGROUND_COLOR",
+      "format": "rgb hex",
+      "topics": [
+        "link",
+        "test"
+      ],
+      "description": "Background color.",
+      "example": "#1A2633",
+      "write": true
+    },
+    {
+      "key": "PRIMARY_COLOR",
+      "format": "rgb hex",
+      "topics": [
+        "link",
+        "test"
+      ],
+      "description": "Primary color.",
+      "example": "#FFCC33",
+      "write": true
+    },
+    {
+      "key": "SECONDARY_COLOR",
+      "format": "rgb hex",
+      "topics": [
+        "test"
+      ],
+      "description": "Secondary color.",
+      "example": "#44AA88",
+      "write": true
+    },
+    {
+      "key": "DETAIL_COLOR",
+      "format": "rgb hex",
+      "topics": [
+        "test"
+      ],
+      "description": "Detail color.",
+      "example": "#FFFFFF",
+      "write": true
+    }
+  ]
+}

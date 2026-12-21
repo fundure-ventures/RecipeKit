@@ -34,11 +34,28 @@ describe(RECIPE, () => {
 		expect(result.AUTHOR).toBe(ENTRY.SUBTITLE);
 		expect(result.DATE).toBeDefined();
 		expect(result.GENRE).toBeDefined();
-		expect(result.PRICE).toBeDefined();
+		expect(result.PRICE).toMatch(/^[0-9]+(?:\.[0-9]+)? USD$/);
 		expect(result.ALBUM).toBe("Nevermind");
 		expect(result.TRACK_TITLE1).toBe(result.TITLE);
 		expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
 	}, TIMEOUT);
+
+    test.each([
+        [{ trackPrice: 1.29, currency: "EUR", collectionPrice: 9.99 }, "1.29 EUR"],
+        [{ trackPrice: 0.99, currency: "USD" }, "0.99 USD"],
+        [{ trackPrice: 250, currency: "JPY" }, "250 JPY"],
+        [{ trackPrice: -1, currency: "USD" }, ""],
+        [{ trackPrice: 1.29 }, ""],
+        [{ trackPrice: 1.29, currency: "€" }, ""],
+        [{ collectionPrice: 9.99, currency: "EUR" }, ""],
+    ])("returns a complete song price for %j", async (song, expected) => {
+        const engine = new RecipeEngine();
+        engine.set("JSON", { results: [song, { trackPrice: 0.79, currency: "GBP" }] });
+        const start = songRecipe.url_steps.findIndex(step => step.locator === "results.[0].trackPrice");
+        const end = songRecipe.url_steps.findIndex(step => step.output?.name === "PRICE");
+        await engine.executeSteps(songRecipe.url_steps.slice(start, end + 1));
+        expect(engine.get("PRICE")).toBe(expected);
+    });
 
     test.each([
         ["https://music.apple.com/es/album/1989/12345?uo=4&i=67890#?i=111", "67890"],

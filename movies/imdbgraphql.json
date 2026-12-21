@@ -147,7 +147,7 @@
           "Content-Type": "application/json",
           "x-imdb-client-name": "imdb-web-next-localized"
         },
-        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } runtime { displayableProperty { value { plainText } } } credits(first: 1, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } } }\",\"variables\":{\"id\":\"$ID\"}}"
+        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleType { id } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } runtime { displayableProperty { value { plainText } } } credits(first: 1, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } } }\",\"variables\":{\"id\":\"$ID\"}}"
       },
       "description": "Get movie details using IMDB GraphQL API"
     },

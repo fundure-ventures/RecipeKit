@@ -35,6 +35,8 @@
     "DESCRIPTION":      { "type": "string",  "role": "expandable_text" },
     "RATING":           { "type": "float",   "role": "slide_badge" },
     "DATE":             { "type": "date",    "role": "slide_badge" },
+    "ORIGINAL_PRICE":   { "type": "string",  "role": "attribute_label" },
+    "DISCOUNT_PERCENT": { "type": "string",  "role": "attribute_label" },
     "PRICE":            { "type": "float",   "role": "slide_badge" },
     "AUTHOR":           { "type": "string",  "role": "attribute_label" },
     "TAGS":             { "type": "string",  "role": "attribute_label" },
@@ -45,6 +47,7 @@
     "GAME_MODES":       { "type": "string",  "role": "attribute_label" },
     "RELEASE_DATE":     { "type": "date",    "role": "attribute_label" },
     "DURATION":         { "type": "string",  "role": "slide_badge" },
+    "VIEWS":            { "type": "integer", "role": "slide_badge" },
     "ORIGINAL_TITLE":   { "type": "string",  "role": "attribute_label" },
     "EPISODES":         { "type": "integer", "role": "attribute_label" },
     "YEAR":             { "type": "string",  "role": "slide_badge" },
@@ -52,6 +55,10 @@
     "VOLUMES":          { "type": "integer", "role": "attribute_label" },
     "STYLE":            { "type": "string",  "role": "attribute_label" },
     "ALBUM":            { "type": "string",  "role": "attribute_label" },
+
+    "FOLLOWERS":        { "type": "string",  "role": "slide_badge" },
+    "FOLLOWING":        { "type": "string",  "role": "slide_badge" },
+    "POSTS":            { "type": "string",  "role": "slide_badge" },
 
     "TRACK_COUNT":      { "type": "integer", "role": "attribute_label" },
     "TRACK_TITLE":      { "type": "string",  "role": "tab_content" },

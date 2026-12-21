@@ -1,6 +1,5 @@
-import { jsonText } from './jsonText.js';
+import { jsonText, jsonCount, parseJsonInput, regexText } from './catalogSteps.mjs';
 import { Log } from './logger.js';
-import _ from 'lodash';
 
 function parseLoopBound(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -25,23 +24,6 @@ function parseLoopBound(value) {
     return Number.isFinite(evaluated) ? Math.trunc(evaluated) : NaN;
   } catch {
     return parseInt(normalized, 10);
-  }
-}
-
-function parseJsonInput(value) {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-  if (!(trimmed.startsWith('{') || trimmed.startsWith('['))) {
-    return value;
-  }
-
-  try {
-    return JSON.parse(trimmed);
-  } catch {
-    return value;
   }
 }
 
@@ -277,19 +259,7 @@ export class StepExecutor {
       Log.debug(`Applying regex "${step.expression}" to input: "${input}"`);
 
       try {
-        const regex = new RegExp(step.expression, 'gs');
-        const matches = [...input.matchAll(regex)];
-
-        if (matches.length === 0) {
-          Log.debug(`⚠️  No regex match found for expression: ${step.expression} on input: "${input}"`);
-          return input;
-        }
-
-        const [fullMatch, ...captureGroups] = matches[0];
-        const output = captureGroups.find(group => group !== undefined) || fullMatch;
-        Log.debug(`Regex match found: "${output.trim()}"`);
-        
-        return output.trim();
+        return regexText(input, step.expression);
       } catch (error) {
         Log.error(`executeRegexStep: Error ${error.message}`);
         return input;
@@ -381,10 +351,9 @@ export class StepExecutor {
       const input = parseJsonInput(rawInput);
       const locator = this.RecipeEngine.replaceVariablesinString(step.locator);
       Log.debug(`Counting array at JSON path "${locator}" from variable "${step.input}"`);
-      const arr = _.get(input, locator);
-      const count = Array.isArray(arr) ? arr.length : 0;
+      const count = jsonCount(input, locator);
       Log.debug(`Array length: ${count}`);
-      return String(count);
+      return count;
     }
   
     async executeUrlEncodeStep(step) {

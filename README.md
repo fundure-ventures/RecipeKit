@@ -285,7 +285,7 @@ The [IMDb videogame recipe](videogames/imdb.json) keeps the original year in `DA
 
 The [Steam recipe](videogames/steam.json) handles store links under `/app/<id>`. IMDb continues to provide search. Steam's Store Browse response supplies the localized summary, studio credits and library artwork. Prefer the high-resolution portrait, then the standard portrait and finally the store header. The recipe maps device languages to [Steam language codes](https://partner.steamgames.com/doc/store/localization/languages) with English as the fallback.
 
-A second, filtered store request supplies platforms, genres, modes and the Steam release date. Keep the date and genre source in English for consistent parsing. The recipe uses engine 25 commands so older clients can read the preview. It keeps up to three studios and genres and checks the first six feature IDs for single-player, multiplayer and co-op. Software and DLC keep their preview without game modes, genres, platforms or a game release date. Steam review percentages are omitted because Listy displays a score out of ten.
+A second, filtered store request supplies platforms, genres, modes, the Steam release date and the regional price. For games, `PRICE` keeps Steam’s `price_overview.final_formatted` at import time, including the currency and any discount. It stays empty when Steam returns no price, including for free games. Only a complete offer with a positive discount returns `ORIGINAL_PRICE` (formatted list price) and `DISCOUNT_PERCENT` (whole percent without the sign). Steam supplies both amounts and the percentage. These values do not update in the background. Keep the date and genre source in English for consistent parsing. The recipe uses engine 25 commands so older clients can read the preview. It keeps up to three studios and genres and checks the first six feature IDs for single-player, multiplayer and co-op. Software and DLC keep their preview without game modes, genres, platforms or a game release date. Steam review percentages are omitted because Listy displays a score out of ten.
 
 ### Transform Commands
 
@@ -347,6 +347,72 @@ URL-encodes a string for use in URLs.
 ---
 
 ## Output Fields
+
+### Listy item contract
+
+RecipeKit is the source of truth for item types and attributes.
+[Item definitions](schema/items.json) map recipe families to native labels and
+MCP IDs. They specify storage formats, aliases, supported inputs, rating scales
+and examples. [Field definitions](schema/fields.json) supply the presentation
+roles. The [compiler](schema/catalog.py) reads explicit `show: true` detail
+outputs across providers. It ignores intermediate and autocomplete values.
+
+```sh
+python3 -B schema/test_catalog.py
+python3 -B schema/catalog.py > /tmp/listy-catalog.json
+```
+
+Use Python 3.9+. A new visible output needs a description in the matching
+topic's `fields`. Use `additional` for intentional Listy fields with no recipe
+output. A family with a null native label has no MCP creation type. A recipe
+can extract fields excluded from writes. Review changes to `attributes` and
+`write` explicitly. Distinguish extraction types from storage formats and
+catalog scores from personal star ratings.
+
+The export contains a versioned database catalog and the field tables for
+assistant skills. Maintainers run `scripts/sync-mcp-item-catalog.py` in the
+sibling Supabase checkout for SQL, documentation and native compatibility
+checks. Increment the item catalog version when the database contract changes.
+Keep shipped keys stable. Never edit generated artifacts as the source.
+
+### MCP provider execution
+
+RecipeKit supplies two independent build outputs. The item contract above
+describes what Listy can store. The [MCP exporter](schema/export_mcp.py)
+selects reviewed `autocomplete_steps` and `url_steps` from the provider files.
+It derives each type from its recipe family and intersects visible detail
+outputs with supported attribute names, including aliases. A new recipe
+requires explicit review before a server can execute it.
+
+The [portable Engine](Engine/src/catalogSteps.mjs) shares JSON extraction,
+array counts and regex handling with the CLI. Its execution loop uses only
+bundled instructions, isolated variables and an injected HTTP client.
+It supports `api_request`, `json_store_text`, `json_count`, `regex`, `store`
+and `url_encode`. It never starts Chromium, evaluates expressions, reads
+environment variables or logs provider responses. A phase has at most
+64 steps, 256 iterations per loop, 1,024 operations and two requests.
+
+The [provider adapter](Engine/src/catalog.mjs) checks the selected URL,
+deduplicates matches by public ID and validates the identity of the
+resolved item. IMDb details request `titleType.id` to distinguish films,
+TV series and games sharing the same URL format. Apple links preserve
+the storefront and selected track. Only public, supported URLs qualify.
+The [MCP server](../website/web-app/MCP.md#recipekit-catalog-lookups)
+enforces destination and response limits and applies the live SQL schema.
+
+From RecipeKit with Python 3.9+ and Node 22, regenerate and check locally.
+
+```sh
+python3 -B schema/test_catalog.py
+node --test Engine/tests/catalogSteps.test.mjs
+python3 -IB schema/export_mcp.py --output ../website/web-app/server/mcp/recipekit
+python3 -IB schema/export_mcp.py --output ../website/web-app/server/mcp/recipekit --check
+```
+
+Commit regenerated modules with the corresponding website change. A provider
+change alone needs no SQL migration. A change to a type, write permission or
+storage format also follows the item contract process above. See the
+[coverage and test commands](../website/web-app/MCP.md#recipekit-catalog-lookups).
 
 ### Output Object Structure
 
@@ -443,6 +509,8 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 For content-specific fields (wines, recipes, restaurants, etc.), refer to `schema/fields.json`.
 
 ### Apple Music tracks
+
+Apple Music `PRICE` combines `collectionPrice` for albums or `trackPrice` for songs with `currency` from the same lookup result (for example, `9.99 EUR` or `1.29 USD`). Omit the price when either field is missing or Apple returns a negative amount.
 
 Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_MS$i` and `TRACK_PREVIEW_URL$i` fields. The duration is for the full song in milliseconds. Duration and preview are optional. A single song uses index 1. Albums expose the catalog total in `TRACK_COUNT` and enumerate only the tracks returned by Apple. Artists use up to five tracks from the Apple Music page in one batch lookup.
 
