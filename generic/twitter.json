@@ -25,7 +25,7 @@
       "command": "load",
       "url": "$INPUT",
       "config": {
-        "js": false
+        "js": true
       }
     },
     {
