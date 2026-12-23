@@ -515,6 +515,7 @@ Each field in the schema has a `role` that determines how it renders in the app.
 | `cover` | Main image on detail screen | COVER, ICON, AVATAR |
 | `expandable_text` | 3-line preview that expands on tap | DESCRIPTION, SUMMARY |
 | `slide_badge` | Pill card in horizontal scroll row | RATING, DATE, DURATION, PRICE, YEAR, PLAYERS |
+| `hidden` | Companion metadata retained with another field | AGE_RATING_COUNTRY |
 | `attribute_label` | Key-value property row | AUTHOR, GENRE, TAGS, PAGES, EPISODES |
 | `favicon` | Small icon image | FAVICON |
 | `link` | Tappable URL | URL, WEBSITE |
@@ -541,6 +542,8 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 | `COVER` | string | cover | Main image URL |
 | `DESCRIPTION` | string | expandable_text | Full description text |
 | `RATING` | float | slide_badge | Numeric rating |
+| `AGE_RATING` | string | slide_badge | Original movie or series certification. Display only with the matching market. |
+| `AGE_RATING_COUNTRY` | string | hidden | Country in the adjacent movie release or the series’ regional JustWatch link. Compare case-insensitively. |
 | `DATE` | date | slide_badge | Release/publish date |
 | `AUTHOR` | string | attribute_label | Creator/director/artist |
 | `TAGS` | string | attribute_label | Platforms, categories or genres, depending on the topic |
