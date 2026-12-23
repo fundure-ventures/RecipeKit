@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { Log } from "../Engine/src/logger.js";
 import { RecipeEngine } from "../Engine/src/recipe.js";
 import { validateField } from "../Engine/src/fieldValidator.js";
 import { loadEnvVariables } from "../Engine/utils/test_utils.js";
@@ -8,8 +9,15 @@ await loadEnvVariables();
 
 describe("TMDB movie certification", () => {
   const engine = new RecipeEngine();
-  beforeAll(async () => { await engine.initialize(); });
-  afterAll(async () => { await engine.close(); });
+  const debug = Log.isDebug;
+  beforeAll(async () => {
+    // The recipe CI job enables debugging, but fixtures must run headless.
+    Log.setDebug(false);
+    await engine.initialize();
+  });
+  afterAll(async () => {
+    try { await engine.close(); } finally { Log.setDebug(debug); }
+  });
 
   test("reads only the detail page and preserves the existing score and duration", async () => {
     const requests = recipe.url_steps.filter(step => ["load", "api_request"].includes(step.command));

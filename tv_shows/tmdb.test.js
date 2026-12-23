@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { Log } from "../Engine/src/logger.js";
 import { RecipeEngine } from "../Engine/src/recipe.js";
 import { validateField } from "../Engine/src/fieldValidator.js";
 import { loadEnvVariables } from "../Engine/utils/test_utils.js";
@@ -8,13 +9,18 @@ await loadEnvVariables();
 
 describe("TMDB series certification", () => {
   const engine = new RecipeEngine();
+  const debug = Log.isDebug;
   const url = "https://www.themoviedb.org/tv/1396-breaking-bad?language=es-ES";
   beforeAll(async () => {
+    // The recipe CI job enables debugging, but fixtures must run headless.
+    Log.setDebug(false);
     await engine.initialize();
     engine.set("SYSTEM_LANGUAGE", "es-ES");
     engine.browserManager.page.url = () => url;
   });
-  afterAll(async () => { await engine.close(); });
+  afterAll(async () => {
+    try { await engine.close(); } finally { Log.setDebug(debug); }
+  });
 
   test("reads the rating on the series page and keeps the existing seasons request", async () => {
     const requests = recipe.url_steps.filter(step => ["load", "api_request"].includes(step.command));
