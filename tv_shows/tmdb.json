@@ -179,6 +179,37 @@
       "description": "Saves the genre of the TV show"
     },
     {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification",
+      "output": {
+        "name": "AGE_RATING",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the original TV certification from the series header"
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".facts .social_links a.social_link[href^='https://www.justwatch.com/']",
+      "attribute_name": "href",
+      "output": {
+        "name": "AUX_RATING_MARKET",
+        "show": false
+      },
+      "description": "Read the regional JustWatch link on this page without following it"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATING_MARKET",
+      "expression": "^https://www\\.justwatch\\.com/([a-z]{2})/[^/?#\\s]+/[^/?#\\s]+|$",
+      "output": {
+        "name": "AGE_RATING_COUNTRY",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the two-letter market or return empty if the regional link is unavailable"
+    },
+    {
       "command": "store_attribute",
       "locator": "div.provider img",
       "attribute_name": "alt",

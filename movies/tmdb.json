@@ -189,6 +189,36 @@
       "description": "Saves the duration of the movie"
     },
     {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification",
+      "output": {
+        "name": "AGE_RATING",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the original movie certification, including non-numeric codes"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification + .release",
+      "output": {
+        "name": "AUX_RATED_RELEASE",
+        "show": false
+      },
+      "description": "Read the release next to the certification on the same page"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATED_RELEASE",
+      "expression": "^[^()]*\\(([A-Z]{2})\\)\\s*$|$",
+      "output": {
+        "name": "AGE_RATING_COUNTRY",
+        "type": "string",
+        "show": true
+      },
+      "description": "Extract the release country or return empty when the suffix is missing"
+    },
+    {
       "command": "store_attribute",
       "locator": "div.provider img",
       "attribute_name": "alt",
