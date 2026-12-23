@@ -57,15 +57,7 @@ export class BrowserManager {
             if (options?.waitUntil === 'networkidle0') {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
-            if (process.env.GITHUB_ACTIONS === 'true') {
-                const state = await this.page.evaluate(() => {
-                    if (/just a moment|attention required|access denied|robot check|captcha|please wait|request blocked/i.test(document.title)) return 'access challenge';
-                    if (document.querySelector('.anomaly-modal, #challenge-running, #challenge-form, #captcha, iframe[src*="captcha"]')) return 'challenge form';
-                    if (!document.body?.innerText.trim()) return 'empty document';
-                    return 'document';
-                });
-                Log.warn('Provider response', new URL(url).hostname, response?.status(), state);
-            }
+            return response;
         } catch (error) {
          Log.error(`Error loading page ${url}: ${error.message}`);
         }

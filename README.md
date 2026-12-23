@@ -750,6 +750,10 @@ DEFAULT_USER_AGENT=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 
 ### Testing
 
+Test runs keep Chromium headless even when `DEBUG=true` prints recipe results. The engine CLI still accepts `--debug` for interactive use.
+
+The [single-page checks](Engine/utils/providerPage.js) for BoardGameGeek, All About Birds, Football Kit Archive and Vivino exercise the same recipe and assertions on local HTML and the live provider. They verify the outgoing URL and the number of page loads. HTTP 403 responses and DuckDuckGo's HTTP 202 challenge form produce an explicit warning when live data is unavailable. Unexpected responses, missing fields on normal pages, network errors and fixture failures fail the test. Set `REQUIRE_LIVE_RECIPES=1` to require live results even for these access challenges.
+
 ```bash
 # Run all tests
 bun test
