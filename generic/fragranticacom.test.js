@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { validateRecipeFields } from "../Engine/src/fieldValidator.js";
 import { Log } from "../Engine/src/logger.js";
 import { RecipeEngine } from "../Engine/src/recipe.js";
-import { loadEnvVariables, runEngine } from "../Engine/utils/test_utils.js";
+import { loadEnvVariables } from "../Engine/utils/test_utils.js";
+import { testProviderPage } from "../Engine/utils/providerPage.js";
 import recipe from "./fragranticacom.json";
 
 await loadEnvVariables();
@@ -144,11 +145,21 @@ describe("Fragrantica shared links", () => {
     });
 });
 
-test("reads the Chanel edition from a live shared link", async () => {
-    const link = "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Eau-de-Parfum-40069.html";
-    const result = await runEngine("generic/fragranticacom.json", "url", link);
+const link = "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Eau-de-Parfum-40069.html";
+testProviderPage({
+    recipe: "generic/fragranticacom.json",
+    type: "url",
+    input: link,
+    html: `<meta property="og:image" content="https://fimgs.net/mdimg/perfume/o.40069.jpg">
+           <p itemprop="brand"><span itemprop="name">Chanel</span></p>
+           <div id="perfume-description-content">
+             <p><b>Chanel No 5 Eau de Parfum</b> by <b>Chanel</b> was launched in 1986.</p>
+             <p>Perfumer Jacques Polge.</p>
+           </div>
+           <div id="pyramid"><div>${level("Top Notes", "Aldehydes", "Lemon")}</div></div>`
+}, result => {
     expect(result).toMatchObject({ URL: link, TITLE: "Chanel No 5 Eau de Parfum", BRAND: "Chanel", DATE: "1986" });
     expect(result.COVER).toContain("/perfume/o.40069.");
     expect(result.DESCRIPTION).toContain("Jacques Polge");
     expect(result.TOP_NOTES).toContain("Aldehydes");
-}, Number(process.env.TEST_TIMEOUT));
+});

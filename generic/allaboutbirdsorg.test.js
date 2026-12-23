@@ -1,3 +1,4 @@
+import { testProviderPage } from "../Engine/utils/providerPage.js";
 import { expect, test, describe } from "bun:test";
 import { runEngine, findEntry, loadEnvVariables } from '../Engine/utils/test_utils.js';
 
@@ -14,16 +15,23 @@ const INPUT = {
 const ENTRY = {"TITLE":"American Robin","SUBTITLE":"American Robin"};
 
 describe(RECIPE, () => {
-    test("--type autocomplete", async () => {
-        const results = await runEngine(`generic/${RECIPE}`, "autocomplete", INPUT.AUTOCOMPLETE);
-        
+    testProviderPage({
+        recipe: `generic/${RECIPE}`,
+        type: "autocomplete",
+        input: INPUT.AUTOCOMPLETE,
+        url: "https://www.allaboutbirds.org/news/search/?q=Robin",
+        ready: "#species-search-results li .article-item-header",
+        html: `<section id="species-search-results"><ul><li>
+            <a class="article-item-link" href="https://www.allaboutbirds.org/guide/American_Robin/">
+              <img src="https://www.allaboutbirds.org/guide/assets/photo/303441381-480px.jpg" alt="American Robin">
+              <h3 class="article-item-header">American Robin</h3>
+            </a>
+        </li></ul></section>`
+    }, results => {
         const entry = findEntry(results, ENTRY.TITLE, ENTRY.SUBTITLE);
-
-        expect(entry.TITLE).toBe(ENTRY.TITLE);
-        expect(entry.SUBTITLE).toBe(ENTRY.SUBTITLE);
-        expect(entry.URL).toBeDefined();
-        expect(entry.COVER).toBeDefined();
-    }, TIMEOUT);
+        expect(entry.URL).toBe(INPUT.URL);
+        expect(entry.COVER).toMatch(/^https:\/\/.+/);
+    });
 
     test("--type url", async () => {
         const result = await runEngine(`generic/${RECIPE}`, "url", INPUT.URL);
