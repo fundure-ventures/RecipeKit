@@ -107,6 +107,23 @@ A recipe is a JSON file with these properties:
 
 **If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
 
+### Engine 32 and on-demand episodes
+
+The [TMDB series variant](tv_shows/engine-32/tmdb.json) and the [Apple Podcasts variant](podcasts/engine-32/apple.json) use the same shortcut, list type and URLs as the [engine 25 series recipe](tv_shows/tmdb.json) and [engine 17 podcast recipe](podcasts/apple.json). Keep both generations available. The catalog imports the subdirectories recursively and stores one version per recipe ID and engine minimum. The initial client is Listy Dev on iOS. Other clients should advertise their current engine until they support the entire contract.
+
+Each variant attaches one string map to `config.parameters` on an existing private `store` step. This map travels inside `url_steps`, which the importer, API and offline catalog already preserve. The store continues to build the same ordinary URL. No extra step runs at capture, search or standard detail refresh. Never place the map on a network command, send it to a provider, expose it as an output field or add an unrecognized top-level column.
+
+| Provider | Store output | Marker in `episodes.action` | On-demand operation |
+| --- | --- | --- | --- |
+| TMDB | `SEASSONS_URL` (shipped spelling) | `tmdb-v1` | Read `episodes.index.*` on the seasons page, then `episodes.cards.*` on the selected linked page. Each scope selects rows. Read text within one row, or the named HTML attribute when the field has a matching `.attribute` key. |
+| Apple Podcasts | `APIURL` | `apple-podcasts-v1` | Request up to `episodes.request.limit` (1–200) entries, with `explicit` set to `default`, `YES` or `NO`. Use `episodes.lookup.*` for JSON and `episodes.rss.*` for optional verified RSS when `episodes.request.rss` is `true`. |
+
+Use at most 80 keys prefixed by `episodes.`, each at most 80 UTF-8 bytes with a string value of at most 256 bytes. Use camel case within keys. TMDB requires the complete field set. Apple accepts overrides to the bundled field names. Keep network hosts, redirect policy, input bounds, provider identity, GUIDs and numbering checks in the client. Never infer season links or episode numbers from a row's position. Keep the mapping fixed for a single operation. Cache parsed metadata by mapping and source. An episode refresh cannot write listening history.
+
+Run `bun test Engine/tests/` before publishing. The [action fixtures](Engine/tests/episodeActions.test.js) check both prior variants, ordinary steps and card extraction. A change to a shared ordinary step must be reflected in the corresponding engine 32 recipe. Test a new client with an older cache and force a full catalog sync on an engine change. Keep the highest compatible variant per UUID during subsequent incremental syncs.
+
+Merging to `main` triggers import. Verify default UUIDs, lookup by domain with `include_all=1`, full sync and incremental sync. Check engines 17, 25 and 31 against the previous responses, then verify both markers in engine 32. TMDB movie routing must stay unchanged. To stop new episode requests, publish an engine 32 update with `episodes.action` set to `disabled`. Removing a file leaves deployed rows and cached clients in place. A later sync must deliver the replacement.
+
 ### Engine 31 and shared domains
 
 When a link has no local match, a lookup by domain alone can return the wrong recipe. For example, the server can return an album recipe for a song. Engine 31 lets RecipeCore choose from every eligible recipe for the domain before executing any steps. This change affects selection even when the commands themselves work on earlier engines.
