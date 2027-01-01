@@ -19,6 +19,9 @@ jobs:
             cd Engine
             bun install
 
+      - name: Verify the item catalog and provider outputs
+        run: python3 -B schema/test_catalog.py
+
       - name: Run Engine unit tests
         run: bun test Engine/tests/
 
