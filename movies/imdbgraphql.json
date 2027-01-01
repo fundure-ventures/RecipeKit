@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "imdbgraphql_movies",
   "list_type": "movies",
-  "engine_version": 24,
+  "engine_version": 27,
   "title": "IMDB GraphQL Movies",
   "description": "A recipe to get a list of movies with autocomplete via IMDB GraphQL API",
   "urls": [
@@ -147,7 +147,7 @@
           "Content-Type": "application/json",
           "x-imdb-client-name": "imdb-web-next-localized"
         },
-        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } runtime { displayableProperty { value { plainText } } } credits(first: 1, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } } }\",\"variables\":{\"id\":\"$ID\"}}"
+        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { releaseDate { year month day } id titleType { id } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } runtime { displayableProperty { value { plainText } } } credits(first: 1, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } } }\",\"variables\":{\"id\":\"$ID\"}}"
       },
       "description": "Get movie details using IMDB GraphQL API"
     },
@@ -181,6 +181,55 @@
         "show": true
       },
       "description": "Convert year to DATE"
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.title.releaseDate",
+      "config": {"parameters": {"format": "isoDate"}},
+      "output": {"name": "FULL_RELEASE"},
+      "description": "Use the same Gregorian date validation as videogames."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.title.releaseDate.year",
+      "output": {"name": "RELEASE_YEAR"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.title.releaseDate.month",
+      "output": {"name": "RELEASE_MONTH"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON",
+      "locator": "data.title.releaseDate.day",
+      "output": {"name": "RELEASE_DAY"}
+    },
+    {
+      "command": "store",
+      "input": "0$RELEASE_MONTH",
+      "output": {"name": "PADDED_MONTH"}
+    },
+    {
+      "command": "regex",
+      "input": "$PADDED_MONTH",
+      "expression": "^0?(0[1-9]|1[0-2])$|$",
+      "output": {"name": "MONTH_NUMBER"}
+    },
+    {
+      "command": "store",
+      "input": "$FULL_RELEASE|$RELEASE_DAY|$RELEASE_YEAR-$MONTH_NUMBER",
+      "output": {"name": "RELEASE_PARTS"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE_PARTS",
+      "expression": "^([1-9][0-9]{3}-[0-9]{2}-[0-9]{2})\\||^\\|(?:<null>)?\\|([1-9][0-9]{3}-(?:0[1-9]|1[0-2]))$|$",
+      "output": {"name": "RELEASE_DATE", "type": "date", "show": true},
+      "description": "Prefer a valid full date. Only retain a month when IMDb omits the day or sends null."
     },
     {
       "command": "json_store_text",

@@ -149,7 +149,7 @@
           "Content-Type": "application/json",
           "x-imdb-client-name": "imdb-web-next-localized"
         },
-        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id releaseDate { year month day } companyCredits(first: 25, filter: {categories: [\\\"production\\\"]}) { edges { node { company { companyText { text } } } } } keywords(first: 250) { edges { node { text } } } credits(first: 20, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
+        "body": "{\"query\":\"query Title($id: ID!) { title(id: $id) { id titleType { id } releaseDate { year month day } companyCredits(first: 25, filter: {categories: [\\\"production\\\"]}) { edges { node { company { companyText { text } } } } } keywords(first: 250) { edges { node { text } } } credits(first: 20, filter: {categories: [\\\"director\\\"]}) { edges { node { name { nameText { text } } } } } titleText { text } releaseYear { year } plot { plotText { plainText } } ratingsSummary { aggregateRating } primaryImage { url } genres { genres { text } } } }\",\"variables\":{\"id\":\"$ID\"}}"
       },
       "description": "Get videogame details using IMDB GraphQL API"
     },

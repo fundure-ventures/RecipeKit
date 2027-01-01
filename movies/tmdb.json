@@ -1,7 +1,7 @@
 {
   "recipe_shortcut": "tmdb_movies",
   "list_type": "movies",
-  "engine_version": 18,
+  "engine_version": 28,
   "title": "TMDB Movies",
   "description": "A recipe to get a list of movies",
   "urls": [
@@ -148,6 +148,36 @@
       "description": "Applies a regular expression to get just the year of the date"
     },
     {
+      "command": "store_text",
+      "locator": "script[type='application/ld+json']",
+      "output": {"name": "JSON_LD", "show": false},
+      "description": "Read the movie's structured data on the existing detail page."
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "@type",
+      "output": {"name": "SCHEMA_TYPE"}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "datePublished",
+      "output": {"name": "PUBLISHED_RAW"}
+    },
+    {
+      "command": "store",
+      "input": "$SCHEMA_TYPE|$PUBLISHED_RAW",
+      "output": {"name": "RELEASE_PARTS"}
+    },
+    {
+      "command": "regex",
+      "input": "$RELEASE_PARTS",
+      "expression": "^Movie\\|([1-9][0-9]{3}-(?:(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|1[0-9]|2[0-8]))?|(?:0[13-9]|1[0-2])-(?:29|30)|(?:0[13578]|1[02])-31)|(?:[1-9][0-9](?:0[48]|[2468][048]|[13579][26])|(?:[2468][048]|[13579][26])00)-02-29)$|$",
+      "output": {"name": "RELEASE_DATE", "type": "date", "show": true},
+      "description": "Accept only a Movie ISO month or valid Gregorian day, including leap years. Never infer the order of localized numeric dates."
+    },
+    {
       "command": "regex",
       "input": "$TITLE",
       "expression": "[^\\(]*",
@@ -187,6 +217,36 @@
         "show": true
       },
       "description": "Saves the duration of the movie"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification",
+      "output": {
+        "name": "AGE_RATING",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the original movie certification, including non-numeric codes"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification + .release",
+      "output": {
+        "name": "AUX_RATED_RELEASE",
+        "show": false
+      },
+      "description": "Read the release next to the certification on the same page"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATED_RELEASE",
+      "expression": "^[^()]*\\(([A-Z]{2})\\)\\s*$|$",
+      "output": {
+        "name": "AGE_RATING_COUNTRY",
+        "type": "string",
+        "show": true
+      },
+      "description": "Extract the release country or return empty when the suffix is missing"
     },
     {
       "command": "store_attribute",
