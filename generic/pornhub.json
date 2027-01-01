@@ -1,0 +1,74 @@
+{
+  "recipe_shortcut": "pornhub_generic",
+  "list_type": "generic",
+  "engine_version": 27,
+  "title": "Pornhub",
+  "description": "Read public metadata from a shared video page",
+  "urls": [
+    "https://es.pornhub.com/view_video.php?viewkey=",
+    "https://www.pornhub.com/view_video.php?viewkey=",
+    "https://pornhub.com/view_video.php?viewkey=",
+    "https://m.pornhub.com/view_video.php?viewkey="
+  ],
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {"js": false}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "head:has(meta[property='og:type'][content^='video']) meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "head:has(meta[property='og:type'][content^='video']) meta[property='og:image'][content^='https://']",
+      "attribute_name": "content",
+      "output": {"name": "COVER", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": "head:has(meta[property='og:type'][content^='video']) script[type='application/ld+json']",
+      "output": {"name": "JSON_LD", "type": "string", "show": false}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "author.name",
+      "output": {"name": "AUTHOR", "type": "string", "show": true}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "duration",
+      "output": {"name": "DURATION", "type": "string", "show": true}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "uploadDate",
+      "output": {"name": "PUBLISHED_RAW", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$PUBLISHED_RAW",
+      "expression": "^\\d{4}-\\d{2}-\\d{2}",
+      "output": {"name": "DATE", "type": "string", "show": true}
+    },
+    {
+      "command": "regex",
+      "input": "$JSON_LD",
+      "expression": "\\{[^{}]*\"interactionType\"\\s*:\\s*\"https?://schema\\.org/WatchAction\"[^{}]*\\}",
+      "output": {"name": "WATCH_COUNTER", "type": "string", "show": false}
+    },
+    {
+      "command": "json_store_text",
+      "input": "$WATCH_COUNTER",
+      "locator": "userInteractionCount",
+      "output": {"name": "VIEWS", "type": "string", "show": true}
+    }
+  ]
+}
