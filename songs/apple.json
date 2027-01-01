@@ -240,11 +240,29 @@
       "command": "json_store_text",
       "locator": "results.[0].trackPrice",
       "input": "$JSON",
+      "output": { "name": "SONG_AMOUNT" }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].currency",
+      "input": "$JSON",
+      "output": { "name": "SONG_CURRENCY" }
+    },
+    {
+      "command": "store",
+      "input": "$SONG_AMOUNT $SONG_CURRENCY",
+      "output": { "name": "SONG_PRICE" }
+    },
+    {
+      "command": "regex",
+      "input": "$SONG_PRICE",
+      "expression": "^[0-9]+(?:\\.[0-9]+)? [A-Z]{3}$|$",
       "output": {
         "name": "PRICE",
-        "type": "float",
+        "type": "string",
         "show": true
-      }
+      },
+      "description": "Keep the song amount and storefront currency together. Omit incomplete or unavailable prices."
     },
     {
       "command": "json_store_text",

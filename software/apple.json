@@ -100,7 +100,7 @@
     },
     {
       "command": "store",
-      "input": "https://itunes.apple.com/lookup?id=$ID",
+      "input": "https://itunes.apple.com/lookup?id=$ID&country=$SYSTEM_REGION",
       "output":
       {
         "name": "APIURL"
