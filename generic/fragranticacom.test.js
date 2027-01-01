@@ -4,7 +4,8 @@ import { Log } from "../Engine/src/logger.js";
 import { RecipeEngine } from "../Engine/src/recipe.js";
 import { loadEnvVariables } from "../Engine/utils/test_utils.js";
 import { testProviderPage } from "../Engine/utils/providerPage.js";
-import recipe from "./fragranticacom.json";
+import recipe from "./engine-33/fragranticacom.json";
+import legacy from "./fragranticacom.json";
 
 await loadEnvVariables();
 
@@ -31,7 +32,7 @@ describe("Fragrantica shared links", () => {
         }
     });
 
-    async function extract(html, input = url) {
+    async function extract(html, input = url, variant = recipe) {
         // Each shared link gets its own variable store, including the list outputs.
         const engine = new RecipeEngine();
         engine.browserManager.page = browser.page;
@@ -39,19 +40,64 @@ describe("Fragrantica shared links", () => {
             expect(target).toBe(input);
             await browser.page.setContent(html);
         };
-        const values = await engine.executeRecipe(recipe, "url_steps", input);
-        return Object.fromEntries(recipe.url_steps
+        const values = await engine.executeRecipe(variant, "url_steps", input);
+        return Object.fromEntries(variant.url_steps
             .filter(step => step.output?.show)
             .map(({ output }) => [output.name, values[output.name]]));
     }
 
     test("loads only the shared page and exposes recognized detail fields", () => {
         expect(recipe.list_type).toBe("generic");
+        expect(recipe.engine_version).toBe(33);
+        expect(recipe.url_steps[0].config.item_type).toBe("perfume");
         expect(recipe.autocomplete_steps).toBeNull();
         expect(recipe.urls.some(prefix => url.startsWith(prefix))).toBe(true);
         const requests = recipe.url_steps.filter(step => ["load", "api_request"].includes(step.command));
         expect(requests.map(step => [step.command, step.url])).toEqual([["load", "$INPUT"]]);
         expect(validateRecipeFields(recipe, "url_steps").size).toBe(0);
+    });
+
+    test("retains all sixteen legacy edition fields", async () => {
+        expect(legacy.engine_version).toBe(26);
+        expect(legacy.recipe_shortcut).toBe(recipe.recipe_shortcut);
+        expect(legacy.headers).toEqual(recipe.headers);
+        const outputs = variant => variant.url_steps.filter(step => step.output?.show).map(step => step.output);
+        expect(outputs(recipe)).toEqual(outputs(legacy));
+        const html = '<div id="perfume-description-content"><p><b>Bruma</b> was launched in 2024.</p></div>';
+        const current = await extract(html);
+        expect(Object.keys(current)).toHaveLength(16);
+        expect(current).toEqual(await extract(html, url, legacy));
+        const second = "https://fragrantica.com/perfume/L%E2%80%99%C3%89t%C3%A9/Bruma-124.html/?ref=share";
+        expect((await extract(html, second)).URL).toBe(second);
+    });
+
+    test("a redirected edition cannot overwrite the original perfume", async () => {
+        const result = await extract(`
+            <link rel="canonical" href="https://www.fragrantica.com/perfume/Other/Example-456.html">
+            <meta property="og:title" content="Unrelated perfume">
+            <p itemprop="brand"><b itemprop="name">Different house</b></p>
+            <div class="grid"><a href="/noses/Other.html"><span>Different nose</span></a></div>
+        `);
+        expect(Object.values(result).filter(Boolean)).toEqual([url]);
+    });
+
+    test("conflicting canonicals leave just the shared URL", async () => {
+        const result = await extract(`
+            <link rel="canonical" href="https://www.fragrantica.com/perfume/Other/Example-456.html">
+            <link rel="canonical" href="${url}">
+            <meta property="og:title" content="Ambiguous perfume">
+        `);
+        expect(Object.values(result).filter(Boolean)).toEqual([url]);
+    });
+
+    test("a query or a fragment cannot supply the edition ID", async () => {
+        for (const suffix of ["?ref=Bruma-123.html", "#Bruma-123.html"]) {
+            const result = await extract(`
+                <link rel="canonical" href="https://www.fragrantica.com/perfume/Other/Example-456.html${suffix}">
+                <meta property="og:title" content="Unrelated perfume">
+            `);
+            expect(Object.values(result).filter(Boolean)).toEqual([url]);
+        }
     });
 
     test("keeps the edition, bottle, ordered accords, perfumers and distinct pyramid levels", async () => {
@@ -125,13 +171,13 @@ describe("Fragrantica shared links", () => {
         expect(result.CONCENTRATION).toBe("Eau de Parfum");
     });
 
-    test("preserves Open Graph previews for other shared Fragrantica pages", async () => {
+    test("preserves legacy Open Graph previews for other shared Fragrantica pages", async () => {
         const result = await extract(`
             <meta property="og:title" content="Fragrance news">
             <meta property="og:description" content="A new collection">
             <meta property="og:image" content="https://images.example.org/news.jpg">
             <link rel="icon" href="https://images.example.org/icon.ico">
-        `, "https://www.fragrantica.com/news/Example.html");
+        `, "https://www.fragrantica.com/news/Example.html", legacy);
         expect(result).toMatchObject({
             TITLE: "Fragrance news", DESCRIPTION: "A new collection",
             COVER: "https://images.example.org/news.jpg", FAVICON: "https://images.example.org/icon.ico"
