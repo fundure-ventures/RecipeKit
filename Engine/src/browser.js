@@ -49,7 +49,7 @@ export class BrowserManager {
 
     async loadPage(url, options) {
         try {
-            await this.page.goto(url, {
+            const response = await this.page.goto(url, {
                 waitUntil: 'domcontentloaded',
                 timeout: process.env.MIN_PAGE_LOAD_TIMEOUT
             });
@@ -57,6 +57,7 @@ export class BrowserManager {
             if (options?.waitUntil === 'networkidle0') {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
+            return response;
         } catch (error) {
          Log.error(`Error loading page ${url}: ${error.message}`);
         }

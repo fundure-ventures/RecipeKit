@@ -44,7 +44,7 @@ class JsonColorizer {
   }
 }
 
-class Engine {
+export class Engine {
   constructor() {
     this.argumentParser = new ArgumentParser();
     this.jsonColorizer = new JsonColorizer();
@@ -161,11 +161,10 @@ class Engine {
       : { results: filteredResult };
   }
 
-  async executeRecipe(recipePath, commandType, input) {
+  async executeRecipe(recipePath, commandType, input, engine = new RecipeEngine()) {
     const recipe = await this.loadRecipe(recipePath);
     Log.debug('Loaded recipe:', recipePath);
 
-    const engine = new RecipeEngine();
     await engine.initialize();
 
     try {
@@ -186,7 +185,7 @@ class Engine {
         Log.error('Unknown command type:', commandType);
       }
 
-      console.log(this.jsonColorizer.colorize(finalResult));
+      return finalResult;
     } finally {
       await engine.close();
     }
@@ -211,13 +210,14 @@ class Engine {
     const { recipe: recipePath, type: stepType, input = '' } = parsedArgs;
 
     try {
-      await this.executeRecipe(recipePath, stepType, input);
+      const output = await this.executeRecipe(recipePath, stepType, input);
+      console.log(this.jsonColorizer.colorize(output));
     } catch (error) {
       this.handleError(error);
     }
   }
 }
 
-// Main execution
-const engine = new Engine();
-engine.run();
+if (import.meta.main) {
+  await new Engine().run();
+}

@@ -2,9 +2,9 @@ import { expect } from "bun:test";
 import { spawn, file } from "bun";
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { Log } from '../src/logger.js';
 
-Log.setDebug(process.env.DEBUG === 'true');
+// Printing test results must not switch in-process Chromium to a visible browser.
+const printResults = process.env.DEBUG === 'true';
 
 export async function loadEnvVariables() {
   const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -38,7 +38,7 @@ export async function runEngine(recipe, type, input) {
   const data = JSON.parse(output);
   const results = data.results;
 
-  Log.debug(results);
+  if (printResults) console.log(results);
 
   // Generic validations
   if (type === "autocomplete") {

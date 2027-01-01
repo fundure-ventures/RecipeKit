@@ -1,7 +1,8 @@
+import { testProviderPage } from "../Engine/utils/providerPage.js";
 import { expect, test, describe } from "bun:test";
 import { RecipeEngine } from "../Engine/src/recipe.js";
 import recipe from "./vivino.json";
-import { runEngine, findEntry, loadEnvVariables } from '../Engine/utils/test_utils.js';
+import { findEntry, loadEnvVariables } from '../Engine/utils/test_utils.js';
 
 // Add process.env variables from the .env file
 await loadEnvVariables();
@@ -16,31 +17,56 @@ const INPUT = {
 const ENTRY = {TITLE: "Señorío de Sobral Albariño" };
 
 describe(RECIPE, () => {
-	test("--type autocomplete", async () => {
-		const results = await runEngine(`wines/${RECIPE}`, "autocomplete", INPUT.AUTOCOMPLETE);
-		const entry = findEntry(results, ENTRY.TITLE, ENTRY.SUBTITLE);
+    const path = `wines/${RECIPE}`;
+    const vintage = {
+        name: "Señorío de Sobral Albariño",
+        year: 2024,
+        image: { variations: { bottle_small: "//images.vivino.com/thumbs/bottle.png" } },
+        statistics: { ratings_average: 3.9 },
+        wine: {
+            id: 1752447, seo_name: "albarino",
+            winery: { name: "Señorío de Sobral", seo_name: "sobral" },
+            region: { name: "Rías Baixas", country: { name: "España" } },
+            style: { name: "Albariño (España)" }
+        }
+    };
+    const matches = [{ vintage: { ...vintage, name: "Señorío de Sobral Albariño 2024" } }];
+    testProviderPage({
+        recipe: path,
+        type: "autocomplete",
+        input: INPUT.AUTOCOMPLETE,
+        url: "https://www.vivino.com/explore?search_term=Sobral&include_non_buyable_wines=true",
+        html: `<div id="ssr-explore-page" data-ssr-props='${JSON.stringify({ initialExploreResults: { matches } })}'></div>`
+    }, results => {
+        const entry = findEntry(results, ENTRY.TITLE);
+        expect(entry.SUBTITLE).toContain("Rías Baixas");
+        expect(entry.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
+        expect(entry.URL).toBe("https://www.vivino.com/sobral-albarino/w/1752447");
+    });
 
-		expect(entry.TITLE).toBe(ENTRY.TITLE);
-		expect(entry.SUBTITLE).toContain("Rías Baixas");
-		expect(entry.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
-		expect(entry.URL).toBeDefined();
-	}, TIMEOUT);
-	
-	test("--type url", async () => {
-		const result = await runEngine(`wines/${RECIPE}`, "url", INPUT.URL);
-
-		expect(result.TITLE).toBe(ENTRY.TITLE);
-		expect(result.COUNTRY).toBe("España");
-		expect(result.REGION).toContain("Rías Baixas");
-		expect(result.WINERY).toBe("Señorío de Sobral");
-		expect(result.RATING).toBeDefined();
-		if (result.PRICE) expect(result.PRICE).toMatch(/\p{Sc}/u);
-		if (result.VINTAGE) expect(result.VINTAGE).toMatch(/^\d{4}$/);
-		expect(result.GRAPES).toBe("Albariño");
-		expect(result.STYLE).toBeDefined();
-		expect(result.DESCRIPTION).toBeDefined();
-		expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
-	}, TIMEOUT);
+    testProviderPage({
+        recipe: path,
+        type: "url",
+        input: INPUT.URL,
+        html: `<div id="ssr-wine-page-top-section" data-ssr-props='${JSON.stringify({ vintage })}'></div>
+               <picture><img src="//images.vivino.com/thumbs/cover.png"></picture>
+               <table class="wineFacts__wineFacts--example">
+                 <tr><td class="wineFacts__fact--example"><a href="/grapes/albarino">Albariño</a></td></tr>
+                 <tr><td class="wineFacts__fact--example"><span>Contiene sulfitos</span></td></tr>
+               </table>`
+    }, result => {
+        expect(result.TITLE).toBe(ENTRY.TITLE);
+        expect(result.COUNTRY).toBe("España");
+        expect(result.REGION).toContain("Rías Baixas");
+        expect(result.WINERY).toBe("Señorío de Sobral");
+        expect(result.RATING).toBeGreaterThan(0);
+        if (result.PRICE) expect(result.PRICE).toMatch(/\p{Sc}/u);
+        if (result.VINTAGE) expect(result.VINTAGE).toMatch(/^\d{4}$/);
+        expect(result.GRAPES).toBe("Albariño");
+        expect(result.STYLE).not.toBeEmpty();
+        expect(result.DESCRIPTION).not.toBeEmpty();
+        expect(result.COVER).toMatch(/^https:\/\/.*\.(jpg|jpeg|png|webp)$/i);
+    });
 });
 
 test("wine details keep the selected year, the current price and each grape once", async () => {
