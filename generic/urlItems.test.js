@@ -3,11 +3,11 @@ import { validateRecipeFields } from "../Engine/src/fieldValidator.js";
 import { Log } from "../Engine/src/logger.js";
 import { RecipeEngine } from "../Engine/src/recipe.js";
 import { loadEnvVariables } from "../Engine/utils/test_utils.js";
-import perfume from "./fragranticacom.json";
+import perfume from "./engine-33/fragranticacom.json";
 import generic from "./generic.json";
-import ibdb from "./ibdb.json";
-import mtishows from "./mtishows.json";
-import playbill from "./playbill.json";
+import ibdb from "./engine-33/ibdb.json";
+import mtishows from "./engine-33/mtishows.json";
+import playbill from "./engine-33/playbill.json";
 
 await loadEnvVariables();
 
@@ -63,7 +63,7 @@ describe("URL items", () => {
                 "https://mtishows.com/unknown", "https://mtishows.com/disneys-lion-king-jr-2",
                 "https://www.mtishows.co.uk/disneys-lion-king-jr"]],
             [generic, ["https://ibdb.com/search", "https://www.mtishows.com/shows/all", "https://www.mtishows.co.uk/",
-                "https://mtishows.com.au/", "https://news.ibdb.com./"]],
+                "https://mtishows.com.au/", "https://news.ibdb.com./", "https://ib\\db.com/other"]],
             [perfume, ["https://www.fragrantica.com/news/Example.html", "https://fragrantica.com/perfume/B/P-0.html",
                 "https://fragrantica.com/perfume/B/P-1.html/page", "https://fragrantica.com/perfume/B/P%2Fa-1.html",
                 "https://fragrantica.com/perfume/B%5C/P-1.html", "https://fragrantica.com/perfume/B/%FF-1.html",
@@ -142,6 +142,28 @@ describe("Playbill shared links", () => {
                 COVER: new URL(cover, url).href
             });
         }
+    });
+
+    test("reject contradictory canonicals anywhere on the page", async () => {
+        const url = "https://playbill.com/production/storm-a";
+        const html = page("storm-a", "//assets.playbill.com/playbill-covers/a.jpg", "Lyceum");
+        const other = '<link rel="canonical" href="https://playbill.com/production/storm-b">';
+        expect(await extract(url, other + html)).toEqual({URL: url});
+        expect(await extract(url, html + other)).toEqual({URL: url});
+    });
+
+    test("separate results between page and URL-only recipes on a reused engine", async () => {
+        const engine = new RecipeEngine();
+        const url = "https://playbill.com/production/storm-a";
+        await extract(url, page("storm-a", "//assets.playbill.com/playbill-covers/a.jpg", "Lyceum"), engine);
+        const first = engine.getAllVariables();
+        const next = "https://ibdb.com/broadway-production/cabaret-538277";
+        const second = await engine.executeRecipe(ibdb, "url_steps", next);
+        expect(first.URL).toBe(url);
+        expect(first.TITLE).toBe("The Storm");
+        expect(second.URL).toBe(next);
+        expect(second.TITLE).toBeUndefined();
+        expect(second.COVER).toBeUndefined();
     });
 
     test("omit absent, placeholder, cropped and off-site images", async () => {

@@ -70,13 +70,16 @@ const ENGINE_DIR = resolve(__dirname, '..');
 const PROMPTS_DIR = resolve(__dirname, 'prompts');
 
 const MAX_REPAIR_ITERATIONS = 5;
-const ENGINE_VERSION = 20; // From package.json
+const ENGINE_VERSION = Number(JSON.parse(await readFile(resolve(ENGINE_DIR, 'package.json'), 'utf8')).version);
+if (!Number.isSafeInteger(ENGINE_VERSION) || ENGINE_VERSION < 1) {
+  throw new Error('Engine/package.json must declare a positive integer engine version');
+}
 
 // Allowed list_type values (existing folders at repo root)
 const ALLOWED_LIST_TYPES = [
   'albums', 'anime', 'artists', 'beers', 'boardgames', 'books',
   'food', 'generic', 'manga', 'movies', 'podcasts', 'recipes',
-  'restaurants', 'social', 'software', 'songs', 'tv_shows', 'videogames', 'wines'
+  'restaurants', 'software', 'songs', 'tv_shows', 'videogames', 'wines'
 ];
 
 // Default headers matching existing recipes

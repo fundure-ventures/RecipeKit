@@ -1,5 +1,5 @@
 import { expect, test, describe } from "bun:test";
-import { runEngine, findEntry, loadEnvVariables } from '../Engine/utils/test_utils.js';
+import { runEngine, loadEnvVariables } from '../Engine/utils/test_utils.js';
 
 // Add process.env variables from the .env file
 await loadEnvVariables();
@@ -7,7 +7,6 @@ const TIMEOUT = parseInt(process.env.TEST_TIMEOUT);
 
 const RECIPE = "anisearch.json";
 const INPUT = {
-    AUTOCOMPLETE: "Death Note",
     URL: "https://www.anisearch.com/anime/3633,death-note"
 }
 
@@ -17,17 +16,16 @@ const ENTRY = {
 }
 
 describe(RECIPE, () => {
-    test("--type autocomplete", async() => {
-
-        const results = await runEngine(`anime/${RECIPE}`, "autocomplete", INPUT.AUTOCOMPLETE);
-        const entry = findEntry(results, ENTRY.TITLE, ENTRY.SUBTITLE);
-
-        expect(entry.TITLE).toBe(ENTRY.TITLE);
-        expect(entry.SUBTITLE).toBe(ENTRY.SUBTITLE);
-        expect(entry.COVER).toMatch(/^https:\/\/[^/]+\/images\/anime\/cover\/.+\.(jpg|jpeg|png|webp)(\?.*)?$/i);
-
-        expect(entry.URL).toMatch(/^https:\/\/www\.anisearch\.com\/anime\/.*death-note.*$/i);
-    }, TIMEOUT);
+    test("engine 25 uses AniList for search and retains legacy link recipes", async () => {
+        const recipes = await Promise.all(["anilist", "anisearch", "anidb"].map(name =>
+            Bun.file(`anime/${name}.json`).json()
+        ));
+        const compatible = recipes.filter(recipe => recipe.engine_version <= 25);
+        expect(compatible.filter(recipe => recipe.autocomplete_steps.length)
+            .map(recipe => recipe.recipe_shortcut)).toEqual(["anime_anilist"]);
+        expect(recipes[1].engine_version).toBe(25);
+        for (const recipe of recipes) expect(recipe.url_steps.length).toBeGreaterThan(0);
+    });
 
     test("--type url", async() => {
         const result = await runEngine(`anime/${RECIPE}`, "url", INPUT.URL);

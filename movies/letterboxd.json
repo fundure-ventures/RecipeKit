@@ -1,0 +1,170 @@
+{
+  "recipe_shortcut": "letterboxd_movies",
+  "list_type": "movies",
+  "engine_version": 28,
+  "title": "Letterboxd",
+  "description": "Save film credits and artwork from Letterboxd and boxd.it",
+  "urls": [
+    "https://letterboxd.com/film/",
+    "https://www.letterboxd.com/film/",
+    "https://boxd.it/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "h1 .name",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "a.contributor[href^='/director/']",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "a[href^='/films/year/']",
+      "output": {
+        "name": "DATE",
+        "type": "date",
+        "show": true,
+        "format": "YYYY"
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "script[type='application/ld+json']",
+      "output": {
+        "name": "JSON_LD",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$JSON_LD",
+      "expression": "\"duration\"\\s*:\\s*\"PT([0-9]+H[0-9]+M|[0-9]+[MH])\"|$",
+      "output": {
+        "name": "MINS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$MINS",
+      "expression": "^([0-9]+)H|$",
+      "output": {
+        "name": "HOURS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$MINS",
+      "expression": "([0-9]+)M|$",
+      "output": {
+        "name": "MINUTES",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$HOURSh $MINUTESm",
+      "output": {
+        "name": "TIME",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$TIME",
+      "expression": "^\\d+h \\d+m|^\\d+h|\\d+m$|$",
+      "output": {
+        "name": "DURATION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$JSON_LD",
+      "expression": "\"image\"\\s*:\\s*\"(https://a\\.ltrbxd\\.com/resized/film-poster/[^\"]+)\"|$",
+      "output": {
+        "name": "POSTER",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "ART",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$POSTER‖$ART",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}

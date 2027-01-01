@@ -1,0 +1,199 @@
+{
+  "recipe_shortcut": "netflix_tv_shows",
+  "list_type": "tv_shows",
+  "engine_version": 31,
+  "title": "Netflix TV Shows",
+  "description": "Save Netflix title details in TV Shows lists",
+  "urls": [
+    "https://www.netflix.com/title/",
+    "https://www.netflix.com/ar/title/",
+    "https://www.netflix.com/at/title/",
+    "https://www.netflix.com/au/title/",
+    "https://www.netflix.com/be/title/",
+    "https://www.netflix.com/br/title/",
+    "https://www.netflix.com/ca/title/",
+    "https://www.netflix.com/ch/title/",
+    "https://www.netflix.com/cl/title/",
+    "https://www.netflix.com/co/title/",
+    "https://www.netflix.com/cz/title/",
+    "https://www.netflix.com/de/title/",
+    "https://www.netflix.com/dk/title/",
+    "https://www.netflix.com/ec/title/",
+    "https://www.netflix.com/es/title/",
+    "https://www.netflix.com/fi/title/",
+    "https://www.netflix.com/fr/title/",
+    "https://www.netflix.com/gb/title/",
+    "https://www.netflix.com/gr/title/",
+    "https://www.netflix.com/hk/title/",
+    "https://www.netflix.com/hu/title/",
+    "https://www.netflix.com/id/title/",
+    "https://www.netflix.com/ie/title/",
+    "https://www.netflix.com/il/title/",
+    "https://www.netflix.com/in/title/",
+    "https://www.netflix.com/it/title/",
+    "https://www.netflix.com/jp/title/",
+    "https://www.netflix.com/kr/title/",
+    "https://www.netflix.com/mx/title/",
+    "https://www.netflix.com/my/title/",
+    "https://www.netflix.com/nl/title/",
+    "https://www.netflix.com/no/title/",
+    "https://www.netflix.com/nz/title/",
+    "https://www.netflix.com/pe/title/",
+    "https://www.netflix.com/ph/title/",
+    "https://www.netflix.com/pl/title/",
+    "https://www.netflix.com/pt/title/",
+    "https://www.netflix.com/ro/title/",
+    "https://www.netflix.com/se/title/",
+    "https://www.netflix.com/sg/title/",
+    "https://www.netflix.com/th/title/",
+    "https://www.netflix.com/tr/title/",
+    "https://www.netflix.com/tw/title/",
+    "https://www.netflix.com/us/title/",
+    "https://www.netflix.com/za/title/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "Netflix",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "h1",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-uia='title-info-synopsis-talent'] > span:first-child",
+      "output": {
+        "name": "PLOT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "SUMMARY",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$PLOT‖$SUMMARY",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "h2 + div > ul > li:last-child",
+      "output": {
+        "name": "GENRE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "script[type='application/ld+json']",
+      "output": {
+        "name": "JSON_LD",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "json_store_text",
+      "input": "$JSON_LD",
+      "locator": "creators.[0].name",
+      "output": {
+        "name": "CREDIT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "[data-uia='info-creators'] span:last-child",
+      "output": {
+        "name": "CREATORS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$CREATORS‖$CREDIT",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}

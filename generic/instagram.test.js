@@ -48,8 +48,8 @@ describe("Instagram links", () => {
   }
 
   test("loads only the shared Instagram page and returns existing link fields", () => {
-    expect(recipe.list_type).toBe("social");
-    expect(recipe.recipe_shortcut).toBe("instagram_social");
+    expect(recipe.list_type).toBe("generic");
+    expect(recipe.recipe_shortcut).toBe("instagram_generic");
     expect(recipe.autocomplete_steps).toBeNull();
     for (const url of [post, reel, "https://m.instagram.com/example/reels/clip/"]) {
       expect(recipe.urls.some(prefix => url.startsWith(prefix))).toBe(true);

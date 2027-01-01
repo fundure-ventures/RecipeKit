@@ -1,14 +1,12 @@
 {
   "recipe_shortcut": "fragranticacom",
   "list_type": "generic",
-  "engine_version": 26,
+  "engine_version": 33,
   "title": "Fragrantica",
   "description": "Save perfume details from a shared Fragrantica page",
   "urls": [
     "https://www.fragrantica.com/perfume/",
-    "https://fragrantica.com/perfume/",
-    "https://fragrantica.*",
-    "https://www.fragrantica.*"
+    "https://fragrantica.com/perfume/"
   ],
   "headers": {
     "Accept-Language": "en-US,en;q=0.9",
@@ -21,14 +19,28 @@
       "url": "$INPUT",
       "config": {
         "js": true,
-        "timeout": 0
+        "timeout": 0,
+        "item_type": "perfume"
       },
       "description": "Read only the page shared by the user"
     },
     {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^[^?#]+-([1-9][0-9]*)\\.html/?(?:[?#].*)?$|$",
+      "output": {"name": "EDITION_ID", "type": "string", "show": false}
+    },
+    {
+      "command": "store_count",
+      "locator": "html:not(:has(link[rel='canonical'])), html:not(:has(body link[rel='canonical'])):not(:has(link[rel='canonical'] ~ link[rel='canonical'])):has(link[rel='canonical'][href^='https://www.fragrantica.com/perfume/'][href$='-$EDITION_ID.html']:not([href*='?']):not([href*='#']), link[rel='canonical'][href^='https://fragrantica.com/perfume/'][href$='-$EDITION_ID.html']:not([href*='?']):not([href*='#']))",
+      "output": {"name": "MATCH", "type": "int", "show": false},
+      "description": "Use head and body at index 1 for the shared edition. Index 0 selects nothing for conflicting canonicals."
+    },
+    {
       "command": "store_attribute",
-      "locator": "link[rel='canonical'][href^='https://www.fragrantica.com/perfume/'], link[rel='canonical'][href^='https://fragrantica.com/perfume/']",
+      "locator": "head:nth-of-type($i) link[rel='canonical'][href^='https://www.fragrantica.com/perfume/'], head:nth-of-type($i) link[rel='canonical'][href^='https://fragrantica.com/perfume/']",
       "attribute_name": "href",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "CANONICAL", "type": "string", "show": false}
     },
     {
@@ -45,13 +57,15 @@
     },
     {
       "command": "store_text",
-      "locator": "#perfume-description-content > p:first-child > b:first-child",
+      "locator": "body:nth-of-type($i) #perfume-description-content > p:first-child > b:first-child",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "PERFUME_NAME", "type": "string", "show": false}
     },
     {
       "command": "store_attribute",
-      "locator": "meta[property='og:title']",
+      "locator": "head:nth-of-type($i) meta[property='og:title']",
       "attribute_name": "content",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "OG_TITLE", "type": "string", "show": false}
     },
     {
@@ -68,19 +82,22 @@
     },
     {
       "command": "store_text",
-      "locator": "[itemprop='brand'] [itemprop='name']",
+      "locator": "body:nth-of-type($i) [itemprop='brand'] [itemprop='name']",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "BRAND", "type": "string", "show": true}
     },
     {
       "command": "store_attribute",
-      "locator": "meta[property='og:image'][content^='https://']:not([content*='/perfume-social-cards/']):not([content*='/perfume/social.'])",
+      "locator": "head:nth-of-type($i) meta[property='og:image'][content^='https://']:not([content*='/perfume-social-cards/']):not([content*='/perfume/social.'])",
       "attribute_name": "content",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "ORIGINAL_IMAGE", "type": "string", "show": false}
     },
     {
       "command": "store_attribute",
-      "locator": "img[itemprop='image'][src^='https://']",
+      "locator": "body:nth-of-type($i) img[itemprop='image'][src^='https://']",
       "attribute_name": "src",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "BOTTLE_IMAGE", "type": "string", "show": false}
     },
     {
@@ -97,12 +114,14 @@
     },
     {
       "command": "store_text",
-      "locator": "[itemprop='aggregateRating'] [itemprop='ratingValue']",
+      "locator": "body:nth-of-type($i) [itemprop='aggregateRating'] [itemprop='ratingValue']",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "RATING", "type": "float", "show": true}
     },
     {
       "command": "store_text",
-      "locator": "#perfume-description-content > p:first-child",
+      "locator": "body:nth-of-type($i) #perfume-description-content > p:first-child",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "SUMMARY_TEXT", "type": "string", "show": false}
     },
     {
@@ -121,8 +140,8 @@
     },
     {
       "command": "store_text",
-      "locator": "#perfume-description-content",
-      "config": { "parameters": { "format": "innerText" } },
+      "locator": "body:nth-of-type($i) #perfume-description-content",
+      "config": {"parameters": {"format": "innerText"}, "loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "FULL_DESCRIPTION", "type": "string", "show": false}
     },
     {
@@ -146,8 +165,9 @@
     },
     {
       "command": "store_attribute",
-      "locator": "meta[property='og:description']",
+      "locator": "head:nth-of-type($i) meta[property='og:description']",
       "attribute_name": "content",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "OG_DESCRIPTION", "type": "string", "show": false}
     },
     {
@@ -164,8 +184,9 @@
     },
     {
       "command": "store_attribute",
-      "locator": "link[rel='icon']",
+      "locator": "head:nth-of-type($i) link[rel='icon']",
       "attribute_name": "href",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "ICON_PATH", "type": "string", "show": false}
     },
     {
@@ -181,7 +202,8 @@
     },
     {
       "command": "store_count",
-      "locator": ".grid > a[href*='/noses/'][href$='.html'] > span",
+      "locator": "body:nth-of-type($i) .grid > a[href*='/noses/'][href$='.html'] > span",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "AUTHOR_COUNT", "type": "int", "show": false}
     },
     {
@@ -193,7 +215,8 @@
     },
     {
       "command": "store_count",
-      "locator": "[itemprop='brand'] + div h6 + div > div span",
+      "locator": "body:nth-of-type($i) [itemprop='brand'] + div h6 + div > div span",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "TAGS_COUNT", "type": "int", "show": false}
     },
     {
@@ -205,7 +228,8 @@
     },
     {
       "command": "store_count",
-      "locator": "#pyramid div:nth-child(1) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "locator": "body:nth-of-type($i) #pyramid div:nth-child(1) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "TOP_NOTES_COUNT", "type": "int", "show": false}
     },
     {
@@ -217,7 +241,8 @@
     },
     {
       "command": "store_count",
-      "locator": "#pyramid div:nth-child(2) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "locator": "body:nth-of-type($i) #pyramid div:nth-child(2) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "HEART_NOTES_COUNT", "type": "int", "show": false}
     },
     {
@@ -229,7 +254,8 @@
     },
     {
       "command": "store_count",
-      "locator": "#pyramid div:nth-child(3) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "locator": "body:nth-of-type($i) #pyramid div:nth-child(3) > div:has(h4) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "BASE_NOTES_COUNT", "type": "int", "show": false}
     },
     {
@@ -241,7 +267,8 @@
     },
     {
       "command": "store_count",
-      "locator": "#pyramid :not(:has(h4)) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "locator": "body:nth-of-type($i) #pyramid :not(:has(h4)) + * > .pyramid-level-container > a > .pyramid-note-label",
+      "config": {"loop": {"index": "i", "from": "$MATCH", "to": "$MATCH", "step": 1}},
       "output": {"name": "FRAGRANCE_NOTES_COUNT", "type": "int", "show": false}
     },
     {

@@ -1,0 +1,248 @@
+{
+  "recipe_shortcut": "apple_podcasts",
+  "list_type": "podcasts",
+  "engine_version": 32,
+  "title": "Apple Podcasts",
+  "description": "Load podcasts from Apple",
+  "urls": [
+    "https://podcasts.apple.com/"
+  ],
+  "headers": {
+    "Accept-Language": "en-UK,en",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.113 Safari/537.36"
+  },
+  "autocomplete_steps": [
+    {
+      "command": "api_request",
+      "output": {
+        "name": "JSON"
+      },
+      "url": "https://itunes.apple.com/search?media=podcast&limit=6&explicit=YES&country=$SYSTEM_REGION&term=$INPUT",
+      "config": {
+        "method": "GET"
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].artworkUrl100",
+      "input": "$JSON",
+      "output": {
+        "name": "COVER$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 5,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].artistName",
+      "input": "$JSON",
+      "output": {
+        "name": "SUBTITLE$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 5,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].trackName",
+      "input": "$JSON",
+      "output": {
+        "name": "TITLE$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 5,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[$i].trackViewUrl",
+      "input": "$JSON",
+      "output": {
+        "name": "URL$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 0,
+          "to": 5,
+          "step": 1
+        }
+      }
+    }
+  ],
+  "url_steps": [
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "/([0-9]+)(?:\\?|$)|id([0-9]+)(?=\\?|/|$)|term=([0-9]+)(?=&|$)",
+      "output": {
+        "name": "ID"
+      },
+      "description": "Extract the app id from the URL."
+    },
+    {
+      "command": "store",
+      "input": "https://itunes.apple.com/lookup?id=$ID&country=$SYSTEM_REGION",
+      "output":
+      {
+        "name": "APIURL"
+      },
+      "config": {
+        "parameters": {
+          "episodes.action": "apple-podcasts-v1",
+          "episodes.request.limit": "200",
+          "episodes.request.explicit": "default",
+          "episodes.request.rss": "true",
+          "episodes.lookup.results": "results",
+          "episodes.lookup.title": "trackName",
+          "episodes.lookup.artwork": "artworkUrl600",
+          "episodes.lookup.date": "releaseDate",
+          "episodes.lookup.durationMillis": "trackTimeMillis",
+          "episodes.lookup.feed": "feedUrl",
+          "episodes.rss.title": "title",
+          "episodes.rss.type": "itunes:type",
+          "episodes.rss.artwork": "itunes:image",
+          "episodes.rss.artworkAttribute": "href",
+          "episodes.rss.date": "pubDate",
+          "episodes.rss.duration": "itunes:duration",
+          "episodes.rss.season": "itunes:season",
+          "episodes.rss.episode": "itunes:episode",
+          "episodes.rss.kind": "itunes:episodeType"
+        }
+      }
+    },
+    {
+      "command": "api_request",
+      "output": {
+        "name": "JSON"
+      },
+      "url": "$APIURL",
+      "config": {
+        "method": "GET"
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].artistName",
+      "input": "$JSON",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackName",
+      "input": "$JSON",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackViewUrl",
+      "input": "$JSON",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].collectionName",
+      "input": "$JSON",
+      "output": {
+        "name": "ALBUM",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].artworkUrl100",
+      "input": "$JSON",
+      "output": {
+        "name": "COVER"
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$COVER",
+      "expression": "[\\S]*\\/",
+      "output": {
+        "name": "COVER"
+      }
+    },
+    {
+      "command": "store",
+      "input": "$COVER300x300bb.jpg",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      },
+      "description": "Add high res param to the cover"
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].trackPrice",
+      "input": "$JSON",
+      "output": {
+        "name": "PRICE",
+        "type": "float",
+        "show": true
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].releaseDate",
+      "input": "$JSON",
+      "output": {
+        "name": "DATE"
+      }
+    },
+    {
+      "command": "json_store_text",
+      "locator": "results.[0].primaryGenreName",
+      "input": "$JSON",
+      "output": {
+        "name": "GENRE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$DATE",
+      "expression": "\\d\\d\\d\\d",
+      "output": {
+        "name": "DATE",
+        "type": "date",
+        "format": "YYYY",
+        "show": true
+      },
+      "description": "Applies a regular expression to get just the year of the date"
+    }
+  ]
+}

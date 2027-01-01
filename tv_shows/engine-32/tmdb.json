@@ -1,0 +1,453 @@
+{
+  "recipe_shortcut": "tmdb_tv_shows",
+  "list_type": "tv_shows",
+  "engine_version": 32,
+  "title": "TMDB TV Shows",
+  "description": "A recipe to get a list of tv shows",
+  "urls": [
+    "https://www.themoviedb.org/tv/"
+  ],
+  "headers": {
+    "Accept-Language": "en-UK,en",
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; Pixel 4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.129 Mobile Safari/537.36"
+  },
+  "autocomplete_steps": [
+    {
+      "command": "load",
+      "url": "https://www.themoviedb.org/search/tv?language=$SYSTEM_LANGUAGE&query=$INPUT",
+      "description": "Searches movies by title"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "div.search_results.tv > div.results > div.media-card-list > div:nth-child($i) img.poster",
+      "attribute_name": "src",
+      "output": {
+        "name": "COVER$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "div.search_results.tv > div.results > div.media-card-list > div:nth-child($i) h2",
+      "output": {
+        "name": "TITLE$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": "div.search_results.tv > div.results > div.media-card-list > div:nth-child($i) span.release_date",
+      "output": {
+        "name": "YEAR$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$YEAR$i",
+      "expression": "(\\s\\d\\d\\d\\d)",
+      "output": {
+        "name": "SUBTITLE$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "div.search_results.tv > div.results > div.media-card-list > div:nth-child($i) a[href*=\"/tv/\"]",
+      "attribute_name": "href",
+      "output": {
+        "name": "URL$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    },
+    {
+      "command": "store",
+      "input": "https://www.themoviedb.org$URL$i",
+      "output": {
+        "name": "URL$i"
+      },
+      "config": {
+        "loop": {
+          "index": "i",
+          "from": 1,
+          "to": 6,
+          "step": 1
+        }
+      }
+    }
+  ],
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.113 Mobile Safari/537.36"
+      },
+      "description": "Load the url of the movie"
+    },
+    {
+      "command": "store_url",
+      "output": {
+        "name": "URL"
+      },
+      "description": "Saves the URL of the detail"
+    },
+    {
+      "command": "store_text",
+      "locator": "div.title h2",
+      "output": {
+        "name": "TITLE"
+      },
+      "description": "Takes the title of the movie including the year"
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE",
+      "expression": "(?<=\\()\\d\\d\\d\\d(?=\\))",
+      "output": {
+        "name": "DATE",
+        "type": "date",
+        "format": "YYYY",
+        "show": true
+      },
+      "description": "Applies a regular expression to get just the year of the date"
+    },
+    {
+      "command": "regex",
+      "input": "$TITLE",
+      "expression": "[^\\(]*",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      },
+      "description": "Applies a regular expression to get just the title of the movie before the year"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .header_info .overview  p",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      },
+      "description": "Saves the description"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .genres a",
+      "output": {
+        "name": "GENRE",
+        "type": "string",
+        "show": true
+      },
+      "description": "Saves the genre of the TV show"
+    },
+    {
+      "command": "store_text",
+      "locator": "#original_header .facts .certification",
+      "output": {
+        "name": "AGE_RATING",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the original TV certification from the series header"
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".facts .social_links a.social_link[href^='https://www.justwatch.com/']",
+      "attribute_name": "href",
+      "output": {
+        "name": "AUX_RATING_MARKET",
+        "show": false
+      },
+      "description": "Read the regional JustWatch link on this page without following it"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATING_MARKET",
+      "expression": "^https://www\\.justwatch\\.com/([a-z]{2})/[^/?#\\s]+/[^/?#\\s]+|$",
+      "output": {
+        "name": "AGE_RATING_COUNTRY",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the two-letter market or return empty if the regional link is unavailable"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "div.provider img",
+      "attribute_name": "alt",
+      "output": {
+        "name": "AUX_PROVIDER"
+      },
+      "description": "Saves the provider"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_PROVIDER",
+      "expression": "^(?:Ahora\\sen\\s(?:retransmisión|streaming)\\sen\\s|Now\\sStreaming\\son\\s)(.+)$",
+      "output": {
+        "name": "AUX_PROVIDER"
+      },
+      "description": "Extracts the provider name from the localized icon alternative text"
+    },
+    {
+      "command": "store",
+      "input": "$AUX_PROVIDER",
+      "output": {
+        "name": "TAGS",
+        "type": "string",
+        "show": true
+      },
+      "description": "Saves the platform"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "div.ott_offer a[href*='/watch']",
+      "attribute_name": "href",
+      "output": {
+        "name": "TMDB_WATCH_PATH",
+        "type": "string",
+        "show": true
+      },
+      "description": "Keep the title's availability path for regional streaming links on Apple TV"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "div.user_score_chart",
+      "attribute_name": "data-percent",
+      "output": {
+        "name": "AUX_RATING_PERCENT"
+      },
+      "description": "Saves the rating of the movie"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATING_PERCENT",
+      "expression": "\\d",
+      "output": {
+        "name": "AUX_RATING_UNITS"
+      },
+      "description": "Applies a regular expression to get the units"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_RATING_PERCENT",
+      "expression": "(?<=\\d)\\d",
+      "output": {
+        "name": "AUX_RATING_DEC"
+      },
+      "description": "Applies a regular expression to get the dec"
+    },
+    {
+      "command": "store",
+      "input": "$AUX_RATING_UNITS.$AUX_RATING_DEC",
+      "output": {
+        "name": "RATING",
+        "type": "float",
+        "show": true
+      },
+      "description": "Join the units with dec"
+    },
+    {
+      "command": "store_text",
+      "locator": "div.header_info > ol.people > li:nth-child(1) > p > a",
+      "output": {
+        "name": "AUTHOR",
+        "type": "string",
+        "show": true
+      },
+      "description": "Saves the director of the movie"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "img.poster",
+      "attribute_name": "src",
+      "output": {
+        "name": "AUX_COVER"
+      },
+      "description": "Saves the image"
+    },
+    {
+      "command": "regex",
+      "input": "$AUX_COVER",
+      "expression": "(?<=/)[^/?]+(?=\\?|$)",
+      "output": {
+        "name": "COVER"
+      },
+      "description": "Extracts the file path from the poster URL"
+    },
+    {
+      "command": "store",
+      "input": "https://image.tmdb.org/t/p/original/$COVER",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      },
+      "description": "Rebuilds the poster URL using TMDB original size"
+    },
+    {
+      "command": "regex",
+      "input": "$URL",
+      "expression": "^[^?]+(?=\\?|$)",
+      "output": {
+        "name": "CLEAN_URL",
+        "type": "string",
+        "show": false
+      },
+      "description": "Normalize URL by removing any query parameters (e.g., ?language=es&)."
+    },
+    {
+      "command": "store",
+      "input": "$CLEAN_URL/seasons?language=$SYSTEM_LANGUAGE",
+      "output": {
+        "name": "SEASSONS_URL",
+        "type": "string",
+        "show": false
+      },
+      "config": {
+        "parameters": {
+          "episodes.action": "tmdb-v1",
+          "episodes.index.scope": "div.season_wrapper",
+          "episodes.index.title": "h2 a",
+          "episodes.index.link": "h2 a",
+          "episodes.index.link.attribute": "href",
+          "episodes.index.metadata": "h4",
+          "episodes.cards.scope": ".episode_list > div.card",
+          "episodes.cards.title": "h3 a[data-episode-number]",
+          "episodes.cards.id": "h3 a[data-episode-number]",
+          "episodes.cards.id.attribute": "data-episode-id",
+          "episodes.cards.number": "h3 a[data-episode-number]",
+          "episodes.cards.number.attribute": "data-episode-number",
+          "episodes.cards.season": "h3 a[data-episode-number]",
+          "episodes.cards.season.attribute": "data-season-number",
+          "episodes.cards.link": "h3 a[data-episode-number]",
+          "episodes.cards.link.attribute": "href",
+          "episodes.cards.label": "span.episode_number",
+          "episodes.cards.date": "span.date",
+          "episodes.cards.runtime": "span.runtime",
+          "episodes.cards.src": ".image img",
+          "episodes.cards.src.attribute": "src",
+          "episodes.cards.srcset": ".image img",
+          "episodes.cards.srcset.attribute": "srcset",
+          "episodes.cards.overview": ".overview p:first-of-type",
+          "episodes.cards.rating": ".rating.true"
+        }
+      },
+      "description": "Generate the URL to retreive the seassons."
+    },
+    {
+      "command": "load",
+      "url": "$SEASSONS_URL",
+      "config": {
+        "js": true,
+        "timeout": 0
+      },
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.113 Mobile Safari/537.36",
+        "Accept-Language": "en-UK,en"
+      },
+      "description": "Load the seasons page (enable js + timeout for dynamic blocks)."
+    },
+    {
+      "command": "store_count",
+      "locator": "div.season_wrapper",
+      "output": {
+        "name": "NUMBER_OF_SEASONS",
+        "type": "int",
+        "show": false
+      },
+      "description": "Counts the number of season wrappers to use as loop bound."
+    },
+    {
+      "command": "store_text",
+      "locator": "div.season_wrapper:nth-of-type($i) h2 a",
+      "output": {
+        "name": "SEASON_TITLE$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_SEASONS", "step": 1 }
+      },
+      "description": "Stores each season title (Season 1, Season 2, Specials, etc)."
+    },
+    {
+      "command": "store_text",
+      "locator": "div.season_wrapper:nth-of-type($i) h4",
+      "output": {
+        "name": "SEASON_META_RAW$i"
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_SEASONS", "step": 1 }
+      },
+      "description": "Stores the first meta line inside each season card (contains episode count)."
+    },
+    {
+      "command": "regex",
+      "input": "$SEASON_META_RAW$i",
+      "expression": "\\b(\\d{4})\\b",
+      "output": {
+        "name": "SEASON_YEAR$i",
+        "type": "string",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_SEASONS", "step": 1 }
+      },
+      "description": "Extracts the year from '64% 2025 • 7 episodios'."
+    },
+    {
+      "command": "regex",
+      "input": "$SEASON_META_RAW$i",
+      "expression": "(?:•|·)\\s*(\\d+)\\b",
+      "output": {
+        "name": "SEASON_EPISODES$i",
+        "type": "int",
+        "show": true
+      },
+      "config": {
+        "loop": { "index": "i", "from": 1, "to": "$NUMBER_OF_SEASONS", "step": 1 }
+      },
+      "description": "Extracts the number right after the dot/bullet, regardless of the following word."
+    }
+
+  ]
+}

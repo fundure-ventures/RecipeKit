@@ -12,6 +12,10 @@
     "https://www.ibdb.com/tour-production/",
     "https://ibdb.com/tour-production/"
   ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Listy/1.0 (+https://listy.is/)"
+  },
   "autocomplete_steps": null,
   "url_steps": [
     {

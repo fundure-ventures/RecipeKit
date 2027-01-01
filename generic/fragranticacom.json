@@ -1,12 +1,14 @@
 {
   "recipe_shortcut": "fragranticacom",
   "list_type": "generic",
-  "engine_version": 33,
+  "engine_version": 26,
   "title": "Fragrantica",
   "description": "Save perfume details from a shared Fragrantica page",
   "urls": [
     "https://www.fragrantica.com/perfume/",
-    "https://fragrantica.com/perfume/"
+    "https://fragrantica.com/perfume/",
+    "https://fragrantica.*",
+    "https://www.fragrantica.*"
   ],
   "headers": {
     "Accept-Language": "en-US,en;q=0.9",
@@ -19,8 +21,7 @@
       "url": "$INPUT",
       "config": {
         "js": true,
-        "timeout": 0,
-        "item_type": "perfume"
+        "timeout": 0
       },
       "description": "Read only the page shared by the user"
     },

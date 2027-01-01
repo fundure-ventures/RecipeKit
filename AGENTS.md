@@ -7,7 +7,8 @@ scores and a person's rating. Keep changes usable by native clients.
 
 - For shared URL items without provider search, use the
   [URL item skill](Skills/recipekit-url-item/SKILL.md) and
-  [native detail contract](README.md#native-items-from-shared-urls).
+  [native detail contract](README.md#engine-33-and-native-items-from-shared-urls).
+  Register providers in [URL item definitions](schema/url_items.json).
   Keep the legacy engine variant available. Test with local HTML and the
   browser offline. IBDB and MTI must never receive page or preview requests.
 - Edit the provider JSON first. For a new visible detail field, document its
@@ -28,3 +29,7 @@ scores and a person's rating. Keep changes usable by native clients.
   Run the [MCP checks](../website/web-app/MCP.md#recipekit-catalog-lookups)
   after exporting. Only use fixed public examples in optional live tests.
   Update [skills](../website/agents/AGENTS.md) when agent behavior changes.
+
+Merging into `main` imports recipes into production. Compare the new and previous
+engine responses, including default IDs, domain lookup and sync. Keep credentials
+and user data out of fixtures and logs.

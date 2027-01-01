@@ -1,0 +1,197 @@
+{
+  "recipe_shortcut": "ikea_generic",
+  "list_type": "generic",
+  "engine_version": 29,
+  "title": "IKEA",
+  "description": "Save IKEA product details with the price displayed by the shared storefront",
+  "urls": [
+    "https://www.ikea.com/ae/en/p/",
+    "https://www.ikea.com/ae/ar/p/",
+    "https://www.ikea.com/at/de/p/",
+    "https://www.ikea.com/au/en/p/",
+    "https://www.ikea.com/be/fr/p/",
+    "https://www.ikea.com/be/nl/p/",
+    "https://www.ikea.com/br/pt/p/",
+    "https://www.ikea.com/ca/en/p/",
+    "https://www.ikea.com/ca/fr/p/",
+    "https://www.ikea.com/ch/de/p/",
+    "https://www.ikea.com/ch/fr/p/",
+    "https://www.ikea.com/ch/it/p/",
+    "https://www.ikea.com/cl/es/p/",
+    "https://www.ikea.com/co/es/p/",
+    "https://www.ikea.com/cz/cs/p/",
+    "https://www.ikea.com/de/de/p/",
+    "https://www.ikea.com/dk/da/p/",
+    "https://www.ikea.com/es/es/p/",
+    "https://www.ikea.com/es/ca/p/",
+    "https://www.ikea.com/es/en/p/",
+    "https://www.ikea.com/fi/fi/p/",
+    "https://www.ikea.com/fr/fr/p/",
+    "https://www.ikea.com/gb/en/p/",
+    "https://www.ikea.com/gr/el/p/",
+    "https://www.ikea.com/hk/en/p/",
+    "https://www.ikea.com/hu/hu/p/",
+    "https://www.ikea.com/ie/en/p/",
+    "https://www.ikea.com/il/he/p/",
+    "https://www.ikea.com/in/en/p/",
+    "https://www.ikea.com/it/it/p/",
+    "https://www.ikea.com/jp/ja/p/",
+    "https://www.ikea.com/jp/en/p/",
+    "https://www.ikea.com/kr/ko/p/",
+    "https://www.ikea.com/mx/es/p/",
+    "https://www.ikea.com/my/en/p/",
+    "https://www.ikea.com/nl/nl/p/",
+    "https://www.ikea.com/nl/en/p/",
+    "https://www.ikea.com/no/no/p/",
+    "https://www.ikea.com/nz/en/p/",
+    "https://www.ikea.com/pl/pl/p/",
+    "https://www.ikea.com/pt/pt/p/",
+    "https://www.ikea.com/ro/ro/p/",
+    "https://www.ikea.com/se/sv/p/",
+    "https://www.ikea.com/sg/en/p/",
+    "https://www.ikea.com/sk/sk/p/",
+    "https://www.ikea.com/th/th/p/",
+    "https://www.ikea.com/tw/zh/p/",
+    "https://www.ikea.com/us/en/p/",
+    "https://www.ikea.com/us/es/p/",
+    "https://www.ikea.com/za/en/p/"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {
+        "js": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {
+        "name": "URL",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:title']",
+      "attribute_name": "content",
+      "output": {
+        "name": "NAME",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$NAME",
+      "expression": "^(.+?)(?:\\s+- IKEA)?$|$",
+      "output": {
+        "name": "TITLE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:image']",
+      "attribute_name": "content",
+      "output": {
+        "name": "COVER",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": {
+        "name": "DESCRIPTION",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": ".pipf-overview-summary .pipf-product-identifier__value",
+      "output": {
+        "name": "NUMBERS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$NUMBERS",
+      "expression": "\\b\\d{3}\\.\\d{3}\\.\\d{2}\\b|$",
+      "output": {
+        "name": "SKU",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": ".pipf-price-package .pipcom-price-module__current-price > [aria-hidden='true']",
+      "output": {
+        "name": "DISPLAY",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store_text",
+      "locator": ".pipf-price-package .pipcom-price-module__current-price .pipcom-price__sr-text",
+      "output": {
+        "name": "SPOKEN",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$SPOKEN",
+      "expression": "([0-9][\\d ,.\\u00a0]*[€£$])$|$",
+      "output": {
+        "name": "AMOUNT",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "store",
+      "input": "$AMOUNT‖$DISPLAY",
+      "output": {
+        "name": "OPTIONS",
+        "type": "string",
+        "show": false
+      }
+    },
+    {
+      "command": "regex",
+      "input": "$OPTIONS",
+      "expression": "^(?:‖)*([^‖]+)|$",
+      "output": {
+        "name": "PRICE",
+        "type": "string",
+        "show": true
+      }
+    },
+    {
+      "command": "store",
+      "input": "IKEA",
+      "output": {
+        "name": "BRAND",
+        "type": "string",
+        "show": true
+      }
+    }
+  ]
+}

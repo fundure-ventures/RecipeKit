@@ -10,6 +10,10 @@
     "https://www.mtishows.com/disneys-lion-king-kids",
     "https://mtishows.com/disneys-lion-king-kids"
   ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Listy/1.0 (+https://listy.is/)"
+  },
   "autocomplete_steps": null,
   "url_steps": [
     {

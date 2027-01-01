@@ -11,14 +11,26 @@ function fragranceEdition(path) {
   }
 }
 
+// The API always sends a header dictionary. A URL-only recipe must never apply it to a browser.
+export function storesURLOnly(recipe) {
+  const steps = recipe.url_steps;
+  const first = steps?.[0];
+  return steps?.length === 1 && first.config?.item_type === 'theater'
+    && first.command === 'store' && first.input === '$INPUT'
+    && first.output?.name === 'URL' && first.output.show === true;
+}
+
 export function acceptsDetail(recipe, input) {
   const steps = recipe.url_steps;
   const first = steps[0];
   const type = first.config?.item_type;
   const url = URL.canParse(input) && new URL(input);
-  // A wildcard preview must never load these sites, even for an index or an unknown slug.
-  if (url && /(^|\.)(ibdb\.com|mtishows\.(com|co\.uk|com\.au))\.*$/i.test(url.hostname)) {
-    if (steps.length !== 1 || first.command !== 'store' || first.input !== '$INPUT') return false;
+  // Check the actual input that setInput would use before allowing a wildcard preview.
+  const normalized = typeof input === 'string' ? input.replace(/\\/g, '').trim() : '';
+  const restricted = host => /(^|\.)(ibdb\.com|mtishows\.(com|co\.uk|com\.au))\.*$/i.test(host);
+  if ((url && restricted(url.hostname)) || (normalized !== input && URL.canParse(normalized)
+      && restricted(new URL(normalized).hostname))) {
+    if (!storesURLOnly(recipe)) return false;
   }
   if (!steps.some(step => Object.hasOwn(step.config ?? {}, 'item_type'))) return true;
   if (!url || recipe.list_type !== 'generic' || recipe.engine_version !== 33
@@ -35,10 +47,10 @@ export function acceptsDetail(recipe, input) {
     case 'playbill':
       return type === 'theater' && host === 'playbill.com' && /^\/production\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i.test(path);
     case 'ibdb':
-      return type === 'theater' && host === 'ibdb.com'
+      return storesURLOnly(recipe) && host === 'ibdb.com'
         && /^\/(?:broadway-show|broadway-production|tour-production)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*-{1,2})?[1-9][0-9]*\/?$/i.test(path);
     case 'mtishows':
-      return type === 'theater' && host === 'mtishows.com' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i.test(path)
+      return storesURLOnly(recipe) && host === 'mtishows.com' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i.test(path)
         && recipe.urls.includes(url.origin + path.toLowerCase().replace(/\/$/, ''));
     default:
       return false;

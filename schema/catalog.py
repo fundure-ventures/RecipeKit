@@ -68,13 +68,19 @@ def validate_url_item(recipe, contracts):
 
 def detail_outputs(root):
     families = defaultdict(set)
-    contracts = read(root / "schema/items.json")["url_item_types"]
+    contracts = read(root / "schema/url_items.json")
     fields = read(root / "schema/fields.json")["url_fields"]
     seen = defaultdict(set)
-    for path in sorted([*root.glob("*/*.json"), *root.glob("generic/legacy/*.json")]):
+    revisions = set()
+    paths = [*root.glob("*/*.json"), *root.glob("*/engine-*/*.json"), *root.glob("generic/legacy/*.json")]
+    for path in sorted(paths):
         if path.parent.name in {"Engine", "schema", "node_modules"} or path.parent.name.startswith("."):
             continue
         recipe = read(path)
+        if "recipe_shortcut" in recipe:
+            revision = (recipe["recipe_shortcut"], recipe["engine_version"])
+            require(revision not in revisions, f"{path}: duplicate recipe revision {revision}")
+            revisions.add(revision)
         if "url_steps" not in recipe:
             require(not any(item_declarations(recipe)), f"{path}: item_type requires a detail recipe")
             continue
@@ -82,7 +88,9 @@ def detail_outputs(root):
         if item:
             seen[item].add(recipe["recipe_shortcut"])
             continue
-        keys = families[recipe["list_type"]]
+        # Instagram ships as a generic URL recipe but its counters belong to Social.
+        family = "social" if recipe["recipe_shortcut"] == "instagram_generic" else recipe["list_type"]
+        keys = families[family]
         for step in recipe["url_steps"]:
             output = step.get("output") or {}
             if output.get("show") is True:
@@ -125,12 +133,16 @@ def compile_catalog(source, fields, outputs):
         extracted = outputs[family] if family else set()
         require(not additional & extracted and set(declared) == extracted | additional,
                 f"Review {topic} outputs: {sorted((set(declared) ^ (extracted | additional)) | (additional & extracted))}")
+        native_only = set(definition.get("native_only", []))
+        require(native_only <= extracted, f"Unknown native output in {topic}")
         examples = definition.get("examples", {})
         require(examples.keys() <= declared.keys(), f"Unknown example in {topic}")
         rows, metadata = [], {}
         for source_key, meaning in declared.items():
             require(isinstance(meaning, str) and meaning.strip() and "|" not in meaning and "\n" not in meaning,
                     f"Invalid detail text for {topic}.{source_key}")
+            if source_key in native_only:
+                continue
             key = source["aliases"].get(source_key, source_key)
             spec = attributes.get(key, {})
             supported = (topic in types and spec.get("write") is True

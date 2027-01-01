@@ -1,7 +1,7 @@
 import { BrowserManager } from './browser.js';
 import { StepExecutor } from './commands.js';
 import { Log } from './logger.js';
-import { acceptsDetail } from './urlItem.js';
+import { acceptsDetail, storesURLOnly } from './urlItem.js';
 
 function cleanVariableValue(variableValue) {
   if (typeof variableValue == "string") {
@@ -22,13 +22,16 @@ export class RecipeEngine {
 
   constructor() {
 
+    this.resetVariables();
+    this.browserManager = new BrowserManager();
+    this.stepExecutor = new StepExecutor(this.browserManager, this);
+  }
+
+  resetVariables() {
     this.variables = {};
     this.set(RecipeEngine.VARIABLE_NAMES.SYSTEM_LANGUAGE, process.env.SYSTEM_LANGUAGE);
     this.set(RecipeEngine.VARIABLE_NAMES.SYSTEM_REGION, process.env.SYSTEM_REGION);
     this.set(RecipeEngine.VARIABLE_NAMES.INPUT, '');
-
-    this.browserManager = new BrowserManager();
-    this.stepExecutor = new StepExecutor(this.browserManager, this);
   }
 
   push(key, value) {
@@ -142,19 +145,14 @@ export class RecipeEngine {
       return {};
     }
     if (stepType === 'url_steps' && !acceptsDetail(recipe, input)) return {};
-    if (steps[0].config?.item_type) {
-      // Conditional steps can be skipped entirely when the canonical page changes.
-      // A reused engine must not return the previous production or fragrance notes.
-      for (const step of steps) {
-        if (step.output) delete this.variables[step.output.name];
-      }
-    }
-    
+    // A previous page can contain fields that a later URL-only item never writes.
+    if (steps[0].config?.item_type) this.resetVariables();
+
     // When available, match the language and region of the recipe with the user ones
     if (recipe.languages_available && recipe.regions_available) this.matchLanguageAndRegion(recipe);
 
     // Override headers .env for recipe ones
-    if (recipe.headers) await this.updateHeadersFromRecipe(recipe);
+    if (recipe.headers && !storesURLOnly(recipe)) await this.updateHeadersFromRecipe(recipe);
 
     // Set the input from the user
     this.setInput(input);

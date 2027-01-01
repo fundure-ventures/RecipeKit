@@ -415,6 +415,39 @@ describe("StepExecutor — executeJsonStoreTextStep", () => {
     expect(result).toBe("Lana Wachowski");
   });
 
+  test("projects only distinct nonblank strings in source order", async () => {
+    const { engine, executor } = createExecutor();
+    const genre = [" Puzzle ", false, 1, "Adventure", null, "", " ", "Puzzle", ["Hidden"], { name: "Other" }];
+    engine.set("JSON_LD", JSON.stringify({ game: { genre } }));
+    const step = { command: "json_store_text", input: "$JSON_LD", output: { name: "GENRE" } };
+    expect(await executor.executeJsonStoreTextStep({ ...step, locator: "game.genre.*" })).toBe("Puzzle, Adventure");
+    expect(await executor.executeJsonStoreTextStep({ ...step, locator: "game.genre" })).toEqual(genre);
+  });
+
+  test("uses the same exact aliases for string and object arrays", async () => {
+    const { engine, executor } = createExecutor();
+    const playMode = ["http://schema.org/SinglePlayer", "CO-OP", "unlisted", " http://schema.org/CoOp ", "co-op extra"];
+    engine.set("JSON", { playMode, rows: playMode.map(name => ({ mode: { name } })) });
+    const step = {
+      command: "json_store_text", input: "$JSON", output: { name: "GAME_MODES" },
+      config: { parameters: { values: "Co-op|http://schema.org/CoOp, Single-player|http://schema.org/singleplayer" } }
+    };
+    for (const locator of ["playMode.*", "rows.*.mode.name"]) {
+      expect(await executor.executeJsonStoreTextStep({ ...step, locator })).toBe("Single-player, Co-op");
+    }
+  });
+
+  test("ignores missing or non-array lists and rejects multiple wildcards", async () => {
+    const { engine, executor } = createExecutor();
+    engine.set("JSON", { genre: "Puzzle", publishers: [{ name: "Studio" }], games: [{ genre: ["RPG"] }] });
+    for (const locator of ["missing.*", "genre.*", "publishers.*", "games.*.genre.*", "publishers.*.name.*.text"]) {
+      const result = await executor.executeJsonStoreTextStep({
+        command: "json_store_text", input: "$JSON", locator, output: { name: "GENRE" }
+      });
+      expect(result).toBe("");
+    }
+  });
+
   // Non-string value (numeric rating)
   test("extracts numeric value (imdbgraphql)", async () => {
     const { engine, executor } = createExecutor();

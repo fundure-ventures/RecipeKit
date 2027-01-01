@@ -1,6 +1,7 @@
 """Offline checks for RecipeKit's exported item contract."""
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from catalog import compile_catalog, detail_outputs, read, validate_url_item
 from export_mcp import manifest
@@ -13,6 +14,7 @@ class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.items = read(ROOT / "schema/items.json")
         self.fields = read(ROOT / "schema/fields.json")
+        self.url_items = read(ROOT / "schema/url_items.json")
         self.outputs = detail_outputs(ROOT)
 
     def build(self):
@@ -70,6 +72,18 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("UNREVIEWED", export["catalog"]["profiles"]["book"]["fields"])
         self.assertEqual(export["tables"]["book"]["rows"][-1][1], None)
 
+    def test_duplicate_revision_in_previous_layout_fails_import_validation(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "schema").symlink_to(ROOT / "schema", target_is_directory=True)
+            legacy = root / "generic/legacy/fragranticacom-v26.json"
+            legacy.parent.mkdir(parents=True)
+            data = (ROOT / "generic/fragranticacom.json").read_bytes()
+            legacy.write_bytes(data)
+            (root / "generic/fragranticacom.json").write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "duplicate recipe revision"):
+                detail_outputs(root)
+
     def test_native_url_items_do_not_extend_portable_writes_or_lookups(self):
         catalog = self.build()["catalog"]
         lookup = manifest(ROOT)
@@ -80,14 +94,14 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("PLACE", self.outputs["generic"])
         self.assertNotIn("PLACE", catalog["profiles"]["link"]["fields"])
         self.assertNotIn("link", lookup)
-        legacy = read(ROOT / "generic/legacy/fragranticacom-v26.json")
+        legacy = read(ROOT / "generic/fragranticacom.json")
         self.assertEqual(legacy["engine_version"], 26)
-        self.assertIsNone(validate_url_item(legacy, self.items["url_item_types"]))
+        self.assertIsNone(validate_url_item(legacy, self.url_items))
         self.assertEqual({s["output"]["name"] for s in legacy["url_steps"] if s.get("output", {}).get("show")},
-                         self.items["url_item_types"]["perfume"]["fields"].keys())
+                         self.url_items["perfume"]["fields"].keys())
 
     def test_url_item_declaration_is_versioned_unique_and_scoped(self):
-        contracts = self.items["url_item_types"]
+        contracts = self.url_items
         for name, change in (
             ("missing", lambda r: r["url_steps"][0]["config"].pop("item_type")),
             ("misplaced", lambda r: r["url_steps"].reverse()),
@@ -105,18 +119,33 @@ class CatalogTests(unittest.TestCase):
             ("new output", lambda r: r["url_steps"][-1]["output"].update(name="OTHER")),
         ):
             with self.subTest(name=name):
-                recipe = read(ROOT / "generic/playbill.json")
+                recipe = read(ROOT / "generic/engine-33/playbill.json")
                 change(recipe)
                 with self.assertRaises(ValueError):
                     validate_url_item(recipe, contracts)
 
     def test_url_only_recipes_cannot_fetch_or_add_metadata(self):
         for provider in ("ibdb", "mtishows"):
-            recipe = read(ROOT / f"generic/{provider}.json")
-            self.assertEqual(validate_url_item(recipe, self.items["url_item_types"]), "theater")
+            recipe = read(ROOT / f"generic/engine-33/{provider}.json")
+            self.assertEqual(validate_url_item(recipe, self.url_items), "theater")
             recipe["url_steps"].append({"command": "load", "url": "$INPUT"})
             with self.assertRaisesRegex(ValueError, "store only"):
-                validate_url_item(recipe, self.items["url_item_types"])
+                validate_url_item(recipe, self.url_items)
+
+    def test_native_provider_outputs_keep_the_portable_contract(self):
+        export = self.build()
+        self.assertIn("FOLLOWERS", self.outputs["social"])
+        self.assertNotIn("FOLLOWERS", self.outputs["generic"])
+        for topic, keys in (("movie", ["URL"]), ("manga", ["GENRE", "URL"]), ("anime", ["GENRE"]),
+                            ("album", ["DESCRIPTION"]), ("videogames", ["GAME_DEVELOPERS"])):
+            table = export["tables"][topic]
+            for key in keys:
+                self.assertIn(key, self.outputs[table["family"]])
+                self.assertNotIn(key, export["catalog"]["profiles"][topic]["fields"])
+                self.assertNotIn(key, [row[0] for row in table["rows"]])
+        self.items["topics"]["movie"]["native_only"].append("MISSING")
+        with self.assertRaisesRegex(ValueError, "Unknown native output"):
+            self.build()
 
     def test_tmdb_certifications_stay_out_of_catalog_writes(self):
         export = self.build()
