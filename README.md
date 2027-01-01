@@ -88,12 +88,12 @@ A recipe is a JSON file with these properties:
 |----------|------|----------|-------------|
 | `recipe_shortcut` | string | Yes | Unique identifier (e.g., `imdb_movies`) |
 | `list_type` | string | Yes | Content category (see [Content Types](#content-types)) |
-| `engine_version` | integer | Yes | Minimum engine version required (current: 20) |
+| `engine_version` | integer | Yes | Minimum compatible client engine for this variant |
 | `title` | string | Yes | Human-readable recipe name |
 | `description` | string | Yes | Brief description of what the recipe does |
 | `urls` | string[] | Yes | URL patterns this recipe can handle |
 | `headers` | object | No | HTTP headers for requests |
-| `autocomplete_steps` | array | No | Steps for search functionality |
+| `autocomplete_steps` | array or null | No | Steps for search functionality. Use `null` for URL items |
 | `url_steps` | array | No | Steps for extracting details from a URL |
 | `languages_available` | string[] | No | Supported language codes |
 | `regions_available` | string[] | No | Supported region codes |
@@ -281,6 +281,18 @@ Two optional strings are available in `config.parameters`.
 - Optional `values` restricts a list to exact, case-insensitive matches. Separate names with commas and append aliases with `|`. For example, `"values": "Linux, Windows|windows pc|microsoft windows"` emits each matching display name once.
 - `format: "isoDate"` accepts a complete, valid Gregorian object with integer `year`, `month` and `day`. It returns `YYYY-MM-DD` or empty text.
 
+Movie details keep the original year in `DATE` for identification and ordering.
+`RELEASE_DATE` is optional and preserves only the precision supplied by the
+catalog (`YYYY-MM-DD` or `YYYY-MM`). A year alone leaves it empty. The
+[TMDB recipe](movies/tmdb.json) uses engine 28 to read the first structured document's
+`datePublished` only when its type is `Movie`. The localized release beside
+the certification can use ambiguous day and month ordering and refer to
+a different market. Both [IMDb](movies/imdb.json) and
+[IMDb GraphQL](movies/imdbgraphql.json) use engine 27's `isoDate` for `releaseDate` from the existing
+title request. A missing or null day permits month precision. An invalid day
+does not. Treat the result as a catalog date with no guaranteed release
+territory or distribution channel. Keep it outside MCP writes.
+
 The [IMDb videogame recipe](videogames/imdb.json) keeps the original year in `DATE`. `RELEASE_DATE` can differ for early access titles. Platforms (`TAGS`) and modes (`GAME_MODES`) reflect IMDb keywords, which may omit ports or include announced releases. `PRODUCTION_COMPANIES` lists production credits without inferring which company developed the game. No second request is made.
 
 The [Steam recipe](videogames/steam.json) handles store links under `/app/<id>`. IMDb continues to provide search. Steam's Store Browse response supplies the localized summary, studio credits and library artwork. Prefer the high-resolution portrait, then the standard portrait and finally the store header. The recipe maps device languages to [Steam language codes](https://partner.steamgames.com/doc/store/localization/languages) with English as the fallback.
@@ -348,6 +360,72 @@ URL-encodes a string for use in URLs.
 
 ## Output Fields
 
+### Listy item contract
+
+RecipeKit is the source of truth for item types and attributes.
+[Item definitions](schema/items.json) map recipe families to native labels and
+MCP IDs. They specify storage formats, aliases, supported inputs, rating scales
+and examples. [Field definitions](schema/fields.json) supply the presentation
+roles. The [compiler](schema/catalog.py) reads explicit `show: true` detail
+outputs across providers. It ignores intermediate and autocomplete values.
+
+```sh
+python3 -B schema/test_catalog.py
+python3 -B schema/catalog.py > /tmp/listy-catalog.json
+```
+
+Use Python 3.9+. A new visible output needs a description in the matching
+topic's `fields`. Use `additional` for intentional Listy fields with no recipe
+output. A family with a null native label has no MCP creation type. A recipe
+can extract fields excluded from writes. Review changes to `attributes` and
+`write` explicitly. Distinguish extraction types from storage formats and
+catalog scores from personal star ratings.
+
+The export contains a versioned database catalog and the field tables for
+assistant skills. Maintainers run `scripts/sync-mcp-item-catalog.py` in the
+sibling Supabase checkout for SQL, documentation and native compatibility
+checks. Increment the item catalog version when the database contract changes.
+Keep shipped keys stable. Never edit generated artifacts as the source.
+
+### MCP provider execution
+
+RecipeKit supplies two independent build outputs. The item contract above
+describes what Listy can store. The [MCP exporter](schema/export_mcp.py)
+selects reviewed `autocomplete_steps` and `url_steps` from the provider files.
+It derives each type from its recipe family and intersects visible detail
+outputs with supported attribute names, including aliases. A new recipe
+requires explicit review before a server can execute it.
+
+The [portable Engine](Engine/src/catalogSteps.mjs) shares JSON extraction,
+array counts and regex handling with the CLI. Its execution loop uses only
+bundled instructions, isolated variables and an injected HTTP client.
+It supports `api_request`, `json_store_text`, `json_count`, `regex`, `store`
+and `url_encode`. It never starts Chromium, evaluates expressions, reads
+environment variables or logs provider responses. A phase has at most
+64 steps, 256 iterations per loop, 1,024 operations and two requests.
+
+The [provider adapter](Engine/src/catalog.mjs) checks the selected URL,
+deduplicates matches by public ID and validates the identity of the
+resolved item. IMDb details request `titleType.id` to distinguish films,
+TV series and games sharing the same URL format. Apple links preserve
+the storefront and selected track. Only public, supported URLs qualify.
+The [MCP server](../website/web-app/MCP.md#recipekit-catalog-lookups)
+enforces destination and response limits and applies the live SQL schema.
+
+From RecipeKit with Python 3.9+ and Node 22, regenerate and check locally.
+
+```sh
+python3 -B schema/test_catalog.py
+node --test Engine/tests/catalogSteps.test.mjs
+python3 -IB schema/export_mcp.py --output ../website/web-app/server/mcp/recipekit
+python3 -IB schema/export_mcp.py --output ../website/web-app/server/mcp/recipekit --check
+```
+
+Commit regenerated modules with the corresponding website change. A provider
+change alone needs no SQL migration. A change to a type, write permission or
+storage format also follows the item contract process above. See the
+[coverage and test commands](../website/web-app/MCP.md#recipekit-catalog-lookups).
+
 ### Output Object Structure
 
 ```json
@@ -400,6 +478,7 @@ Each field in the schema has a `role` that determines how it renders in the app.
 | `suggestion_subtitle` | Secondary text in autocomplete result row | SUBTITLE |
 | `suggestion_image` | Thumbnail in autocomplete result row | COVER |
 | `suggestion_url` | Hidden navigation target | URL |
+| `hidden` | Companion metadata retained with another field | AGE_RATING_COUNTRY |
 | `title` | Large bold heading on detail screen | TITLE |
 | `subtitle` | Secondary text next to title | WINERY |
 | `cover` | Main image on detail screen | COVER, ICON, AVATAR |
@@ -431,6 +510,8 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 | `COVER` | string | cover | Main image URL |
 | `DESCRIPTION` | string | expandable_text | Full description text |
 | `RATING` | float | slide_badge | Numeric rating |
+| `AGE_RATING` | string | slide_badge | Original movie or series certification. Display only with the matching market. |
+| `AGE_RATING_COUNTRY` | string | hidden | Country in the adjacent movie release or the series’ regional JustWatch link. Compare case-insensitively. |
 | `DATE` | date | slide_badge | Release/publish date |
 | `AUTHOR` | string | attribute_label | Creator/director/artist |
 | `TAGS` | string | attribute_label | Categories/genres |
@@ -443,6 +524,8 @@ The `url_fields` object in [the field schema](schema/fields.json) lists all reco
 For content-specific fields (wines, recipes, restaurants, etc.), refer to `schema/fields.json`.
 
 ### Apple Music tracks
+
+Apple Music `PRICE` combines `collectionPrice` for albums or `trackPrice` for songs with `currency` from the same lookup result (for example, `9.99 EUR` or `1.29 USD`). Omit the price when either field is missing or Apple returns a negative amount.
 
 Album, song and artist details share one-based `TRACK_TITLE$i`, `TRACK_DURATION_MS$i` and `TRACK_PREVIEW_URL$i` fields. The duration is for the full song in milliseconds. Duration and preview are optional. A single song uses index 1. Albums expose the catalog total in `TRACK_COUNT` and enumerate only the tracks returned by Apple. Artists use up to five tracks from the Apple Music page in one batch lookup.
 
@@ -460,9 +543,48 @@ Each recipe loads one public page using the case-sensitive Spotify ID. The canon
 
 The recipes reuse the one-based music fields above and omit audio previews. Run the offline examples with `bun test albums/spotify.test.js artists/spotify.test.js songs/spotify.test.js`.
 
+### Shared video metadata
+
+The [Pornhub recipe](generic/pornhub.json) reads the original HTTPS video link once, without autocomplete or a player. It requires a video Open Graph type and reads the title, HTTPS cover URL, author, ISO duration, upload date and watch count. Keep the full cover query because the site may sign the URL and limit its lifetime. Likes do not count as views. The recipe omits promotional copy and leaves access checks to the site.
+
+Use the hidden output `JSON_LD` for the first matching structured data script. Native clients need RecipeCore support for reading script data to return fields beyond the Open Graph title and cover. Run `bun test generic/pornhub.test.js generic/youtube.test.js` with synthetic pages.
+
+### Native items from shared URLs
+
+An engine 33 recipe can suggest a native item type while keeping
+`list_type: "generic"`. Set `autocomplete_steps: null` and declare
+`url_steps[0].config.item_type` once. The declaration identifies the saved
+item inside the user's chosen destination. It adds no list category, remote
+search or MCP write permission. [Item definitions](schema/items.json)
+review the providers, access mode and allowed details under `url_item_types`.
+The portable link profile retains the fields from the legacy recipes.
+
+Use the [route checks](Engine/src/urlItem.js) and RecipeCore's
+`ItemLinkReference` before executing a detail recipe. Match the complete
+HTTPS host and path. Keep unrelated pages, indexes and unknown routes as links.
+The [authoring skill](Skills/recipekit-url-item/SKILL.md) includes offline tests.
+
+| Provider | Item | Accepted details and access |
+| --- | --- | --- |
+| [Fragrantica](generic/fragranticacom.json) | `perfume` | A .com fragrance edition with a brand and positive ID. Read the shared page once. |
+| [Playbill](generic/playbill.json) | `theater` | A single `/production/<slug>`. Keep the original URL. Extract details only if the page canonical matches the production. |
+| [IBDB](generic/ibdb.json) | `theater` | `broadway-show`, `broadway-production` and `tour-production` with a positive ID. Store only the URL, preserving the route. |
+| [MTI](generic/mtishows.json) | `theater` | Only the exact US Lion King JR. and KIDS edition URLs listed in the recipe. Store only the URL. |
+
+Skip generic preview requests for IBDB and MTI, even for an unrecognized page.
+Keep Playbill's hidden `MATCH` count in sync with RecipeCore. An absent or
+mismatched canonical leaves just the URL. `DATE` records the opening year.
+Use only a program cover in the main gallery on `assets.playbill.com`.
+Discard placeholders, horizontal social previews and recommendations. Review
+provider access and image rights before enabling production use.
+
 ### Fragrantica shared links
 
 The [Fragrantica recipe](generic/fragranticacom.json) stays in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
+
+Keep the [engine 26 variant](generic/legacy/fragranticacom-v26.json) in the
+recursive recipe import alongside engine 33. Both use the same
+`fragranticacom` shortcut. Older clients retain their original variant.
 
 On English perfume pages, `TITLE` identifies the edition, `BRAND` the house, `AUTHOR` the perfumers, `DATE` the launch year, `CATEGORY` the olfactory family and `TAGS` the main accords. `RATING` uses Fragrantica's five-point scale. `COVER` prefers the original bottle image. `CONCENTRATION` requires an explicit indication in the name or product presentation.
 
@@ -630,6 +752,10 @@ DEFAULT_USER_AGENT=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 - [ ] Tested with `--debug` flag
 
 ### Testing
+
+Test runs keep Chromium headless even when `DEBUG=true` prints recipe results. The engine CLI still accepts `--debug` for interactive use.
+
+The [single-page checks](Engine/utils/providerPage.js) for BoardGameGeek, All About Birds, Football Kit Archive, Fragrantica and Vivino exercise the same recipe and assertions on local HTML and the live provider. They verify the outgoing URL and the number of page loads. HTTP 403 responses and DuckDuckGo's HTTP 202 challenge form produce an explicit warning when live data is unavailable. Unexpected responses, missing fields on normal pages, network errors and fixture failures fail the test. Set `REQUIRE_LIVE_RECIPES=1` to require live results even for these access challenges.
 
 ```bash
 # Run all tests
