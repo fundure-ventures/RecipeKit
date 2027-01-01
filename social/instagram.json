@@ -97,6 +97,42 @@
       "config": { "parameters": { "format": "multiline" } },
       "output": { "name": "DESCRIPTION", "type": "string", "show": true },
       "description": "Skip the opening line or sentence already shown as the heading. Keep unbroken long captions intact"
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "output": { "name": "OG_DESCRIPTION", "type": "string" }
+    },
+    {
+      "command": "store",
+      "input": "$INPUT||$OG_DESCRIPTION",
+      "output": { "name": "PROFILE_SOURCE", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$PROFILE_SOURCE",
+      "expression": "^https?://(?:(?:www|m)\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?(?:[?#][^|]*)?\\|\\|([0-9][^-–—\\r\\n]{1,140}?)(?=\\s*[-–—]|$)|$",
+      "description": "Limit the counters to the profile summary, excluding captions, likes and the Instagram footer",
+      "output": { "name": "PROFILE_STATS", "type": "string" }
+    },
+    {
+      "command": "regex",
+      "input": "$PROFILE_STATS",
+      "expression": "^([0-9][0-9.,\\s]{0,20}(?:[KkMmBb]|[Mm]il|[Mm]ill\\.?)?)\\s+(?:[Ff]ollowers?|[Ss]eguidor(?:es)?),|$",
+      "output": { "name": "FOLLOWERS", "type": "string", "show": true }
+    },
+    {
+      "command": "regex",
+      "input": "$PROFILE_STATS",
+      "expression": "(?:[Ff]ollowers?|[Ss]eguidor(?:es)?),\\s*([0-9][0-9.,\\s]{0,20}(?:[KkMmBb]|[Mm]il|[Mm]ill\\.?)?)\\s+(?:[Ff]ollowing|[Ss]eguidos?|[Ss]iguiendo),|$",
+      "output": { "name": "FOLLOWING", "type": "string", "show": true }
+    },
+    {
+      "command": "regex",
+      "input": "$PROFILE_STATS",
+      "expression": "(?:[Ff]ollowing|[Ss]eguidos?|[Ss]iguiendo),\\s*([0-9][0-9.,\\s]{0,20}(?:[KkMmBb]|[Mm]il|[Mm]ill\\.?)?)\\s+(?:[Pp]osts?|[Pp]ublicaci(?:ón|ones))$|$",
+      "output": { "name": "POSTS", "type": "string", "show": true }
     }
   ]
 }

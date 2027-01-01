@@ -10,6 +10,12 @@ describe("twitter.json", () => {
     beforeAll(async () => { await engine.initialize(); });
     afterAll(async () => { await engine.close(); });
 
+    test("allows rendering X articles without exposing their body as a post field", () => {
+        expect(recipe.url_steps[0].config.js).toBe(true);
+        expect(recipe.url_steps.filter(step => step.output?.show).map(step => step.output.name))
+            .toEqual(["TITLE", "AUTHOR", "DESCRIPTION", "COVER", "AVATAR", "DATE"]);
+    });
+
     // Exercise the recipe against the metadata available before X renders its timeline.
     async function extract(url, metadata) {
         expect(recipe.urls.some(prefix => url.startsWith(prefix))).toBe(true);

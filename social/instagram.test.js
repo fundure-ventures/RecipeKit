@@ -65,7 +65,7 @@ describe("Instagram links", () => {
       "Studio (@studio.one_2) • Instagram reel");
     expect(await extract(html, reel)).toEqual({
       URL: reel, TITLE: "Where next?", DESCRIPTION: "A walk through the valley. #travel",
-      AUTHOR: "Studio (@studio.one_2)", COVER: image
+      AUTHOR: "Studio (@studio.one_2)", COVER: image, FOLLOWERS: "", FOLLOWING: "", POSTS: ""
     });
   });
 
@@ -102,6 +102,32 @@ describe("Instagram links", () => {
     expect(item).toMatchObject({ URL: profile, TITLE: "Studio (@studio)", COVER: image });
     expect(item.AUTHOR).toBeFalsy();
     expect(item.DESCRIPTION).toBeFalsy();
+  });
+
+  test("separates profile counters from the Instagram boilerplate", async () => {
+    const url = "https://www.instagram.com/nasa/?igsh=share";
+    const html = preview("NASA (@nasa) • Instagram photos and videos")
+      .replace("823 likes, 4 comments - example on December 4",
+        "104M Followers, 96 Following, 5,058 Posts - See Instagram photos and videos from NASA (@nasa)");
+    expect(await extract(html, url)).toMatchObject({
+      TITLE: "NASA (@nasa)", FOLLOWERS: "104M", FOLLOWING: "96", POSTS: "5,058", DESCRIPTION: ""
+    });
+    for (const other of [post, reel]) {
+      const item = await extract(html, other);
+      for (const key of ["FOLLOWERS", "FOLLOWING", "POSTS"]) expect(item[key]).toBeFalsy();
+    }
+  });
+
+  test("preserves localized units and genuine zeros for normalization", async () => {
+    for (const [summary, followers, following, posts] of [
+      ["1,2 M seguidores, 0 seguidos, 5.058 publicaciones", "1,2 M", "0", "5.058"],
+      ["12.5K followers, 1,004 following, 1 post", "12.5K", "1,004", "1"],
+      ["1 seguidor, 4 siguiendo, 1 publicación", "1", "4", "1"]
+    ]) {
+      const item = await extract('<meta property="og:description" content="' + summary + '">',
+        "https://m.instagram.com/example/");
+      expect(item).toMatchObject({ FOLLOWERS: followers, FOLLOWING: following, POSTS: posts });
+    }
   });
 
   test("keeps a captionless post identifiable", async () => {
