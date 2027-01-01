@@ -3,6 +3,7 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import chalk from 'chalk';
 import { readFile } from 'fs/promises';
+import { storesURLOnly } from './src/urlItem.js';
 import { RecipeEngine } from './src/recipe.js';
 import { Log } from './src/logger.js';
 import { validateRecipeFields } from './src/fieldValidator.js';
@@ -165,7 +166,8 @@ export class Engine {
     const recipe = await this.loadRecipe(recipePath);
     Log.debug('Loaded recipe:', recipePath);
 
-    await engine.initialize();
+    const needsBrowser = !storesURLOnly(recipe);
+    if (needsBrowser) await engine.initialize();
 
     try {
       const stepType = this.getEngineCommandType(commandType);
@@ -187,7 +189,7 @@ export class Engine {
 
       return finalResult;
     } finally {
-      await engine.close();
+      if (needsBrowser) await engine.close();
     }
   }
 

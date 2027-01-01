@@ -1,0 +1,26 @@
+{
+  "recipe_shortcut": "mtishows",
+  "list_type": "generic",
+  "engine_version": 33,
+  "title": "Music Theatre International",
+  "description": "Keep the shared MTI edition URL without requesting the page",
+  "urls": [
+    "https://www.mtishows.com/disneys-lion-king-jr",
+    "https://mtishows.com/disneys-lion-king-jr",
+    "https://www.mtishows.com/disneys-lion-king-kids",
+    "https://mtishows.com/disneys-lion-king-kids"
+  ],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": "Listy/1.0 (+https://listy.is/)"
+  },
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "config": {"item_type": "theater"},
+      "output": {"name": "URL", "type": "string", "show": true}
+    }
+  ]
+}

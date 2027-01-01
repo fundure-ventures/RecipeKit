@@ -107,6 +107,46 @@ A recipe is a JSON file with these properties:
 
 **If a recipe needs a change to RecipeCore, bump the engine version in the same release.** The client advertises the highest version it fully implements. Set `engine_version` to the lowest version that supports every step and any required native behavior. The catalog selects an eligible revision whose minimum is less than or equal to the client's version. A client on 28 can still use a previous compatible revision. If none exists, the new recipe stays out of that client's results.
 
+### Engine 33 and native items from shared URLs
+
+An engine 33 recipe can suggest a native item type while keeping
+`list_type: "generic"`. Set `autocomplete_steps: null` and declare
+`url_steps[0].config.item_type` once. The declaration identifies the saved
+item inside the user's chosen destination. It adds no list category, remote
+search or MCP write permission. [Item definitions](schema/url_items.json)
+list the approved providers, access modes and output fields.
+
+Use the [route checks](Engine/src/urlItem.js) and RecipeCore's
+`ItemLinkReference` before executing a detail recipe. Match the complete
+HTTPS host and path. Keep unrelated pages, indexes and unknown routes as links.
+The [authoring skill](Skills/recipekit-url-item/SKILL.md) includes offline tests.
+
+| Provider | Item | Accepted details and access |
+| --- | --- | --- |
+| [Fragrantica](generic/engine-33/fragranticacom.json) | `perfume` | A .com fragrance edition with a brand and positive ID. Read the shared page once. |
+| [Playbill](generic/engine-33/playbill.json) | `theater` | A single `/production/<slug>`. Keep the original URL. Extract details only if the page canonical matches the production. |
+| [IBDB](generic/engine-33/ibdb.json) | `theater` | `broadway-show`, `broadway-production` and `tour-production` with a positive ID. Store only the URL, preserving the route. |
+| [MTI](generic/engine-33/mtishows.json) | `theater` | Only the exact US Lion King JR. and KIDS edition URLs listed in the recipe. Store only the URL. |
+
+Skip generic preview requests for IBDB and MTI, even for an unrecognized page.
+Keep Playbill's hidden `MATCH` count in sync with RecipeCore. An absent or
+mismatched canonical leaves just the URL. `DATE` records the opening year.
+Use only a program cover in the main gallery on `assets.playbill.com`.
+Discard placeholders, horizontal social previews and recommendations. Review
+provider access and image rights before enabling production use.
+
+Keep the [original Fragrantica recipe](generic/fragranticacom.json) in place.
+Engines 26–32 still use that revision. The engine 33 variant keeps its shortcut
+and all sixteen fields. A conflicting canonical leaves only the shared URL.
+The `MATCH` count selects index 1 or 0 of the page head and body so both engines
+can skip unrelated data without running an empty command loop.
+
+Merging into `main` imports the catalog. It does not fetch provider pages.
+Check domain lookup and full and incremental sync at the new engine version.
+Compare older clients and default recipe IDs with their pre-merge responses.
+Clients should advertise 33 only when they implement the route checks,
+URL-only behavior and item mapping.
+
 ### Engine 32 and on-demand episodes
 
 The [TMDB series variant](tv_shows/engine-32/tmdb.json) and the [Apple Podcasts variant](podcasts/engine-32/apple.json) use the same shortcut, list type and URLs as the [engine 25 series recipe](tv_shows/tmdb.json) and [engine 17 podcast recipe](podcasts/apple.json). Keep both generations available. The catalog imports the subdirectories recursively and stores one version per recipe ID and engine minimum. The initial client is Listy Dev on iOS. Other clients should advertise their current engine until they support the entire contract.
@@ -599,7 +639,7 @@ The recipes reuse the one-based music fields above and omit audio previews. Run 
 
 ### Fragrantica shared links
 
-The [Fragrantica recipe](generic/fragranticacom.json) stays in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
+Both the [original recipe](generic/fragranticacom.json) and the [engine 33 variant](generic/engine-33/fragranticacom.json) stay in `generic`. Users choose an edition on Fragrantica and share its page with Listy. The recipe loads that link once and has no autocomplete or catalog requests.
 
 On English perfume pages, `TITLE` identifies the edition, `BRAND` the house, `AUTHOR` the perfumers, `DATE` the launch year, `CATEGORY` the olfactory family and `TAGS` the main accords. `RATING` uses Fragrantica's five-point scale. `COVER` prefers the original bottle image. `CONCENTRATION` requires an explicit indication in the name or product presentation.
 

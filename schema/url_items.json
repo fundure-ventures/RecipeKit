@@ -1,0 +1,43 @@
+{
+  "perfume": {
+    "providers": {
+      "fragranticacom": "page"
+    },
+    "fields": {
+      "URL": "Fragrance edition URL.",
+      "TITLE": "Edition name.",
+      "BRAND": "Fragrance house.",
+      "COVER": "Bottle for this edition.",
+      "RATING": "Provider score out of five.",
+      "DATE": "Launch year.",
+      "CATEGORY": "Fragrance family.",
+      "CONCENTRATION": "Concentration of the edition.",
+      "DESCRIPTION": "Fragrance description.",
+      "FAVICON": "Provider icon.",
+      "AUTHOR": "Credited perfumers.",
+      "TAGS": "Main accords in source order.",
+      "TOP_NOTES": "Top notes.",
+      "HEART_NOTES": "Heart notes.",
+      "BASE_NOTES": "Base notes.",
+      "FRAGRANCE_NOTES": "Unlayered notes."
+    }
+  },
+  "theater": {
+    "providers": {
+      "playbill": "page",
+      "ibdb": "url",
+      "mtishows": "url"
+    },
+    "fields": {
+      "URL": "Shared production, show or licensed edition URL.",
+      "TITLE": "Production title.",
+      "COVER": "Program cover from the production gallery.",
+      "DESCRIPTION": "Production synopsis.",
+      "AUTHOR": "Playwright or book writer.",
+      "GENRE": "Form of the show, such as a play or musical.",
+      "PLACE": "Venue for this production.",
+      "DATE": "Opening year of this production.",
+      "DURATION": "Running time including any intermission information."
+    }
+  }
+}
