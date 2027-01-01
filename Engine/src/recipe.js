@@ -1,6 +1,7 @@
 import { BrowserManager } from './browser.js';
 import { StepExecutor } from './commands.js';
 import { Log } from './logger.js';
+import { acceptsDetail } from './urlItem.js';
 
 function cleanVariableValue(variableValue) {
   if (typeof variableValue == "string") {
@@ -63,6 +64,8 @@ export class RecipeEngine {
     if (!str || typeof str !== 'string') {
       return str;
     }
+    // Keep literal dollar signs in a shared URL, including its query and fragment.
+    if (str === '$INPUT') return this.get('INPUT');
     
     // Sort variables by length descending to prevent partial matches
     // (e.g., $URL1 matching inside $URL10)
@@ -137,6 +140,14 @@ export class RecipeEngine {
     if (stepType != 'autocomplete_steps' && stepType != 'url_steps') {
       Log.warn(`Unknown step type: ${stepType}`);
       return {};
+    }
+    if (stepType === 'url_steps' && !acceptsDetail(recipe, input)) return {};
+    if (steps[0].config?.item_type) {
+      // Conditional steps can be skipped entirely when the canonical page changes.
+      // A reused engine must not return the previous production or fragrance notes.
+      for (const step of steps) {
+        if (step.output) delete this.variables[step.output.name];
+      }
     }
     
     // When available, match the language and region of the recipe with the user ones

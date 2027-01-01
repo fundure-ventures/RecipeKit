@@ -1,0 +1,115 @@
+{
+  "recipe_shortcut": "playbill",
+  "list_type": "generic",
+  "engine_version": 33,
+  "title": "Playbill",
+  "description": "Save a shared Playbill production with its own program cover when available",
+  "urls": [
+    "https://playbill.com/production/",
+    "https://www.playbill.com/production/"
+  ],
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "load",
+      "url": "$INPUT",
+      "config": {"js": false, "item_type": "theater"}
+    },
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "output": {"name": "URL", "type": "string", "show": true}
+    },
+    {
+      "command": "regex",
+      "input": "$INPUT",
+      "expression": "^[^?#]+/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)/?(?:[?#].*)?$|$",
+      "output": {"name": "PRODUCTION", "type": "string", "show": false}
+    },
+    {
+      "command": "store_count",
+      "locator": "html:has(link[rel='canonical'][href='https://playbill.com/production/$PRODUCTION'])",
+      "description": "Read details only for the shared production, even after a redirect",
+      "output": {"name": "MATCH", "type": "int", "show": false}
+    },
+    {
+      "command": "store_text",
+      "locator": ".bsp-bio-content .hidden-xs .bsp-bio-title, .bsp-bio-content > .bsp-bio-title",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "TITLE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": "meta[property='og:description']",
+      "attribute_name": "content",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "DESCRIPTION", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": ".bsp-bio-content .bsp-bio-links-top a[href^='https://playbill.com/venue/']",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "PLACE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": ".bsp-bio-content .hidden-xs .bsp-bio-subtitle .bsp-bio-sub-text:nth-child(2), .bsp-bio-content > .bsp-bio-subtitle .bsp-bio-sub-text:nth-child(2)",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "GENRE", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": ".bsp-bio-content .bsp-bio-primary-list > li:first-child",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "FIRST_DETAIL", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$FIRST_DETAIL",
+      "expression": "^Running Time:\\s*(.+)$|$",
+      "output": {"name": "DURATION", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": ".bsp-bio-content .bsp-bio-primary-list",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "CREDITS", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$CREDITS",
+      "expression": "(?:Playwright|Book):\\s*([^:]+?)(?=\\s*(?:Music|Lyrics|Concept|Music and Lyrics|Running Time):|$)|$",
+      "output": {"name": "AUTHOR", "type": "string", "show": true}
+    },
+    {
+      "command": "store_text",
+      "locator": ".gallery-module:has(.info-circular)",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "PRODUCTION_DATES", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$PRODUCTION_DATES",
+      "expression": "Opening Date\\s*[A-Za-z]{3,9}\\s*[0-9]{1,2}\\s*([0-9]{4})|$",
+      "output": {"name": "DATE", "type": "date", "show": true}
+    },
+    {
+      "command": "store_attribute",
+      "locator": ".bsp-bio-image .cover-images-gallery img[data-flickity-lazyload]",
+      "attribute_name": "data-flickity-lazyload",
+      "config": {"loop": {"index": "i", "from": 1, "to": "$MATCH", "step": 1}},
+      "output": {"name": "GALLERY_IMAGE", "type": "string", "show": false}
+    },
+    {
+      "command": "store",
+      "input": "https:$GALLERY_IMAGE",
+      "output": {"name": "COVER_URL", "type": "string", "show": false}
+    },
+    {
+      "command": "regex",
+      "input": "$COVER_URL",
+      "expression": "^(?:https:)?(https://assets\\.playbill\\.com/playbill-covers/(?!.*[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr])[A-Za-z0-9_.-]+\\.(?:jpg|jpeg|png|webp))$|$",
+      "output": {"name": "COVER", "type": "string", "show": true}
+    }
+  ]
+}

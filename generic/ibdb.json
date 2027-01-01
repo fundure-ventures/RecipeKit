@@ -1,0 +1,24 @@
+{
+  "recipe_shortcut": "ibdb",
+  "list_type": "generic",
+  "engine_version": 33,
+  "title": "IBDB",
+  "description": "Keep the shared IBDB show or production URL without requesting the page",
+  "urls": [
+    "https://www.ibdb.com/broadway-show/",
+    "https://ibdb.com/broadway-show/",
+    "https://www.ibdb.com/broadway-production/",
+    "https://ibdb.com/broadway-production/",
+    "https://www.ibdb.com/tour-production/",
+    "https://ibdb.com/tour-production/"
+  ],
+  "autocomplete_steps": null,
+  "url_steps": [
+    {
+      "command": "store",
+      "input": "$INPUT",
+      "config": {"item_type": "theater"},
+      "output": {"name": "URL", "type": "string", "show": true}
+    }
+  ]
+}
